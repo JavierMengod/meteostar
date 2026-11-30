@@ -336,8 +336,10 @@ export function TablaMeses({ meses: todos }: { meses: ResumenMes[] }) {
         <thead>
           <tr>
             <th>Mes</th>
-            <th title="Media de las máximas">Máx.</th>
-            <th title="Media de las mínimas">Mín.</th>
+            <th title="Temperatura más alta del mes">Máxima</th>
+            <th title="Temperatura más baja del mes">Mínima</th>
+            <th title="Media de las máximas de cada día">Media máx.</th>
+            <th title="Media de las mínimas de cada día">Media mín.</th>
             <th title="Temperatura media">Media</th>
             <th>Lluvia</th>
             <th title="Días con 0,2 mm o más">Días de lluvia</th>
@@ -354,6 +356,8 @@ export function TablaMeses({ meses: todos }: { meses: ResumenMes[] }) {
                 {capital(nombreMes(m.mes))}
                 <small className="suave"> · {m.dias} d</small>
               </th>
+              <td className="calor">{n(m.tmax)}°</td>
+              <td className="frio">{n(m.tmin)}°</td>
               <td className="calor">{n(m.mediaMax)}°</td>
               <td className="frio">{n(m.mediaMin)}°</td>
               <td>{n(m.media)}°</td>

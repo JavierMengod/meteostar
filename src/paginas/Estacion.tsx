@@ -713,6 +713,7 @@ function TablaExtremos({ titulo, ex, tipo }: { titulo: string; ex: Extremos; tip
     ["Presión máxima", ex.presion_max, "hPa", 1, "", false],
     ["Presión mínima", ex.presion_min, "hPa", 1, "", false],
     ["Día con más precipitación", ex.lluvia_dia_max, "mm", 1, "lluvia", false],
+    ...((ex.rayos_dia_max?.valor ?? 0) > 0 ? [["Día con más rayos", ex.rayos_dia_max ?? null, "rayos", 0, "", false] as Fila] : []),
     ["Intensidad máx. de precipitación", ex.intensidad_max, "mm/h", 1, "lluvia", true],
     ["Radiación solar máxima", ex.radiacion_max, "W/m²", 0, "sol", false],
     ["Índice UV máximo", ex.uv_max, "", 0, "sol", false],

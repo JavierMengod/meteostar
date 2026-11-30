@@ -153,6 +153,8 @@ export interface Extremos {
   presion_max: Extremo | null;
   presion_min: Extremo | null;
   lluvia_dia_max: Extremo | null;
+  /** Día con más rayos detectados (solo estaciones con detector) */
+  rayos_dia_max: Extremo | null;
   intensidad_max: Extremo | null;
   radiacion_max: Extremo | null;
   uv_max: Extremo | null;
