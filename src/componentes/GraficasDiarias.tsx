@@ -239,20 +239,20 @@ export function DiariaRayos(p: Props) {
 
 const MESES_CORTOS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
-/** Filas: título, unidad, valor de un mes y si gana el más alto */
-const FILAS_HISTORICO: { titulo: string; unidad: string; leer: (m: ResumenMes) => number | null; alto: boolean }[] = [
-  { titulo: "Temperatura máxima absoluta", unidad: "°C", leer: (m) => m.tmax, alto: true },
-  { titulo: "Temperatura mínima absoluta", unidad: "°C", leer: (m) => m.tmin, alto: false },
-  { titulo: "Temperatura media más alta", unidad: "°C", leer: (m) => m.media, alto: true },
-  { titulo: "Temperatura media más baja", unidad: "°C", leer: (m) => m.media, alto: false },
-  { titulo: "Media de las máximas más alta", unidad: "°C", leer: (m) => m.mediaMax, alto: true },
-  { titulo: "Media de las mínimas más baja", unidad: "°C", leer: (m) => m.mediaMin, alto: false },
-  { titulo: "Mínima más alta", unidad: "°C", leer: (m) => m.tminMax, alto: true },
-  { titulo: "Máxima más baja", unidad: "°C", leer: (m) => m.tmaxMin, alto: false },
-  { titulo: "Lluvia máxima en un día", unidad: "mm", leer: (m) => m.lluviaMax, alto: true },
-  { titulo: "Mes más lluvioso", unidad: "mm", leer: (m) => (m.dias ? m.lluvia : null), alto: true },
-  { titulo: "Mes más seco", unidad: "mm", leer: (m) => (m.dias ? m.lluvia : null), alto: false },
-  { titulo: "Racha máxima", unidad: "km/h", leer: (m) => m.racha, alto: true },
+/** Filas: título, unidad, valor de un mes, si gana el más alto y el color (clase) de la fila */
+const FILAS_HISTORICO: { titulo: string; unidad: string; leer: (m: ResumenMes) => number | null; alto: boolean; clase: string }[] = [
+  { titulo: "Temperatura máxima absoluta", unidad: "°C", leer: (m) => m.tmax, alto: true, clase: "calor" },
+  { titulo: "Temperatura mínima absoluta", unidad: "°C", leer: (m) => m.tmin, alto: false, clase: "frio" },
+  { titulo: "Temperatura media más alta", unidad: "°C", leer: (m) => m.media, alto: true, clase: "calor" },
+  { titulo: "Temperatura media más baja", unidad: "°C", leer: (m) => m.media, alto: false, clase: "frio" },
+  { titulo: "Media de las máximas más alta", unidad: "°C", leer: (m) => m.mediaMax, alto: true, clase: "calor" },
+  { titulo: "Media de las mínimas más baja", unidad: "°C", leer: (m) => m.mediaMin, alto: false, clase: "frio" },
+  { titulo: "Mínima más alta", unidad: "°C", leer: (m) => m.tminMax, alto: true, clase: "calor" },
+  { titulo: "Máxima más baja", unidad: "°C", leer: (m) => m.tmaxMin, alto: false, clase: "frio" },
+  { titulo: "Lluvia máxima en un día", unidad: "mm", leer: (m) => m.lluviaMax, alto: true, clase: "lluvia" },
+  { titulo: "Mes más lluvioso", unidad: "mm", leer: (m) => (m.dias ? m.lluvia : null), alto: true, clase: "lluvia" },
+  { titulo: "Mes más seco", unidad: "mm", leer: (m) => (m.dias ? m.lluvia : null), alto: false, clase: "seco" },
+  { titulo: "Racha máxima", unidad: "km/h", leer: (m) => m.racha, alto: true, clase: "viento" },
 ];
 
 /**
@@ -264,19 +264,10 @@ export function TablaHistoricoMeses({ meses }: { meses: ResumenMes[] }) {
   const porMes = MESES_CORTOS.map((_, i) => meses.filter((m) => Number(m.mes.slice(5, 7)) === i + 1));
   return (
     <div className="tarjeta historico-meses">
-      <div className="hm-leyenda">
-        <p>Cada casilla es el récord de ese mes entre todos los años, con el año en que se dio.</p>
-        <p>
-          <span className="hm-muestra" aria-hidden="true">
-            Récord
-          </span>{" "}
-          El récord absoluto de la estación: el valor más extremo de los doce meses.
-        </p>
-        <p>
-          <span className="calor">▲</span> el más alto · <span className="frio">▼</span> el más bajo
-        </p>
-      </div>
-      {FILAS_HISTORICO.map(({ titulo, unidad, leer, alto }) => {
+      <p className="hm-leyenda">
+        <span className="hm-muestra" aria-hidden="true">★</span> Récord de la estación: el valor más extremo de los doce meses
+      </p>
+      {FILAS_HISTORICO.map(({ titulo, unidad, leer, alto, clase }) => {
         // El récord de cada mes del calendario (y el mes del año en que se dio)
         const celdas = porMes.map((lista) => {
           let mejor: { v: number; anio: string } | null = null;
@@ -289,11 +280,8 @@ export function TablaHistoricoMeses({ meses }: { meses: ResumenMes[] }) {
         const valores = celdas.filter((c): c is { v: number; anio: string } => c !== null).map((c) => c.v);
         const record = valores.length ? (alto ? Math.max(...valores) : Math.min(...valores)) : null;
         return (
-          <section key={titulo} className="hm-fila">
+          <section key={titulo} className={`hm-fila hm-${clase}`}>
             <h4 className="hm-titulo">
-              <span className={alto ? "hm-flecha calor" : "hm-flecha frio"} aria-label={alto ? "el más alto" : "el más bajo"}>
-                {alto ? "▲" : "▼"}
-              </span>
               {titulo} <small className="suave">{unidad}</small>
             </h4>
             <ol className="hm-meses">
@@ -305,8 +293,10 @@ export function TablaHistoricoMeses({ meses }: { meses: ResumenMes[] }) {
                     className={esRecord ? "hm-celda hm-record" : "hm-celda"}
                     title={c ? `${MESES_CORTOS[i]} de ${c.anio}: ${n(c.v)} ${unidad}${esRecord ? " · récord de la estación" : ""}` : undefined}
                   >
-                    {esRecord && <span className="hm-etiqueta">Récord</span>}
-                    <span className="hm-mes">{MESES_CORTOS[i]}</span>
+                    <span className="hm-mes">
+                      {MESES_CORTOS[i]}
+                      {esRecord && <span aria-label="récord de la estación"> ★</span>}
+                    </span>
                     <b>{c ? n(c.v) : "—"}</b>
                     <small>{c?.anio ?? " "}</small>
                   </li>
