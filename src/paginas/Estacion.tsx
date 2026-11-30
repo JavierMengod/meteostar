@@ -194,7 +194,6 @@ export default function Estacion({ slug, prevision }: Props) {
   const tiene = {
     sol: a?.radiacion != null || e.hoy?.radiacion_max != null,
     uv: a?.uv != null || e.hoy?.uv_max != null,
-    interior: a?.temp_int != null,
     racha: a?.racha != null,
     intensidad: a?.intensidad != null || e.hoy?.intensidad_max != null,
   };
@@ -435,19 +434,7 @@ export default function Estacion({ slug, prevision }: Props) {
             )}
           </div>
 
-          <div className="rejilla-3 seccion">
-            {tiene.interior && (
-            <section className="tarjeta">
-              <h3>Interior · consola</h3>
-              <p className="numero-medio">
-                {n(a.temp_int)}
-                <sup>°C</sup>
-              </p>
-              <p className="suave">
-                Humedad interior <b>{n(a.hum_int, 0)} %</b>
-              </p>
-            </section>
-            )}
+          <div className={a.rayos != null ? "rejilla-2 seccion" : "seccion"}>
             <section className="tarjeta">
               <h3>Sol</h3>
               {dia0 ? (
@@ -479,17 +466,6 @@ export default function Estacion({ slug, prevision }: Props) {
                 </p>
               </section>
             )}
-            <section className="tarjeta">
-              <h3>Estado de la estación</h3>
-              <p className="numero-medio">
-                {e.hoy?.lecturas ?? 0}
-                <sup>lecturas hoy</sup>
-              </p>
-              <p className="suave">
-                {FUENTES[a.fuente] ?? a.fuente}
-                {a.fuente === "ecowitt_api" && estacion.fuente === "directo" ? " (reserva)" : ""} · última a las {hora(a.ts)}
-              </p>
-            </section>
           </div>
         </>
       )}
