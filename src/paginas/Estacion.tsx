@@ -609,7 +609,8 @@ export default function Estacion({ slug, prevision }: Props) {
       )}
 
       <CabeceraSeccion titulo="Precipitación acumulada" nota="Incluida la precipitación de hoy" />
-      <div className="rejilla-2">
+      <div className={!empiezaAnio ? "rejilla-3" : "rejilla-2"}>
+        {!empiezaAnio && <LluviaAnio anio={hoyFecha.slice(0, 4)} total={e.lluvia.anio} meses={meses ?? null} />}
         <section className="tarjeta">
           <h3>Año hidrológico</h3>
           <p className="suave">Desde el 1 de octubre</p>
@@ -645,6 +646,47 @@ export default function Estacion({ slug, prevision }: Props) {
       <CabeceraSeccion titulo="La estación" nota="Emplazamiento y equipo" />
       <FichaEstacion estacion={estacion} />
     </>
+  );
+}
+
+/**
+ * Lluvia del año en curso, comparada con el año (completo) más lluvioso y el más seco del histórico:
+ * «54 mm menos que 2025, el año más lluvioso».
+ */
+function LluviaAnio({ anio, total, meses }: { anio: string; total: number | null; meses: ResumenMes[] | null }) {
+  // Totales de los años completos (con casi todos los días: los huecos de unos pocos días no lo invalidan)
+  const anios = new Map<string, { lluvia: number; dias: number }>();
+  for (const m of meses ?? []) {
+    const a = m.mes.slice(0, 4);
+    if (a === anio) continue;
+    const t = anios.get(a) ?? { lluvia: 0, dias: 0 };
+    t.lluvia += m.lluvia;
+    t.dias += m.dias;
+    anios.set(a, t);
+  }
+  const completos = [...anios].filter(([, t]) => t.dias >= 355).map(([a, t]) => ({ anio: a, lluvia: Math.round(t.lluvia * 10) / 10 }));
+  const mas = completos.reduce<(typeof completos)[number] | null>((b, x) => (!b || x.lluvia > b.lluvia ? x : b), null);
+  const menos = completos.reduce<(typeof completos)[number] | null>((b, x) => (!b || x.lluvia < b.lluvia ? x : b), null);
+  const comparar = (ref: { anio: string; lluvia: number }, cual: string) => {
+    if (total === null) return null;
+    const d = Math.round((total - ref.lluvia) * 10) / 10;
+    return (
+      <p className="suave">
+        {d === 0 ? "Igual que" : <><b>{n(Math.abs(d))} mm {d < 0 ? "menos" : "más"}</b> que</>} {ref.anio}, el año {cual} ({n(ref.lluvia)} mm)
+      </p>
+    );
+  };
+  return (
+    <section className="tarjeta">
+      <h3>Año {anio}</h3>
+      <p className="suave">Desde el 1 de enero</p>
+      <p className="numero-medio lluvia">
+        {n(total)}
+        <sup>mm</sup>
+      </p>
+      {mas && comparar(mas, "más lluvioso")}
+      {menos && menos.anio !== mas?.anio && comparar(menos, "menos lluvioso")}
+    </section>
   );
 }
 
