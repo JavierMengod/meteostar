@@ -4238,47 +4238,51 @@ h3 {
 
 /* Estación: «Histórico por mes». Cada dato, una fila de 12 casillas (6 o 4 por línea en pantallas estrechas) */
 .historico-meses {
-  --hm-color: var(--texto);
   padding: 6px 18px 10px;
 }
 .hm-leyenda {
-  margin: 8px 0 6px;
+  margin: 8px 0 10px;
   font-size: 0.82rem;
   color: var(--texto-suave);
 }
+.hm-leyenda p {
+  margin: 0 0 4px;
+}
+/* Muestra del récord en la leyenda: igual que la etiqueta de la casilla */
 .hm-muestra {
-  display: inline-grid;
-  place-items: center;
-  width: 1.4em;
-  height: 1.4em;
-  margin-right: 4px;
-  border-radius: 4px;
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
   background: var(--estrella);
   color: var(--tinta);
-  font-size: 0.8em;
+  font-family: var(--f-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 1px;
 }
 .hm-fila {
   display: grid;
   grid-template-columns: 170px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
-  padding: 8px 0;
+  padding: 15px 0 8px;
   border-top: 1px solid var(--borde);
 }
 .hm-fila:first-of-type {
   border-top: 0;
 }
-.hm-calor { --hm-color: var(--calor); }
-.hm-frio { --hm-color: var(--frio); }
-.hm-lluvia { --hm-color: var(--c-lluvia); }
-.hm-seco { --hm-color: var(--c-presion); }
-.hm-viento { --hm-color: var(--c-viento); }
 .hm-titulo {
   margin: 0;
   font-size: 0.86rem;
   font-weight: 600;
   line-height: 1.25;
   color: var(--texto);
+}
+.hm-flecha {
+  margin-right: 5px;
+  font-size: 0.75em;
 }
 .hm-titulo small {
   font-weight: 400;
@@ -4287,12 +4291,13 @@ h3 {
 .hm-meses {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 4px;
+  gap: 12px 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .hm-celda {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4313,33 +4318,46 @@ h3 {
 .hm-celda b {
   font-size: 0.92rem;
   font-weight: 600;
-  color: var(--hm-color);
+  color: var(--texto);
   white-space: nowrap;
 }
 .hm-celda small {
   font-size: 0.68rem;
   color: var(--texto-suave);
 }
-/* El récord de la estación: casilla rellena con el color del dato y la estrella */
+/* El récord absoluto de la estación: la única casilla con color (dorado, igual en todas las filas) y su etiqueta */
 .hm-record {
-  background: var(--hm-color);
-  box-shadow: inset 0 0 0 2px var(--estrella);
+  background: var(--estrella);
 }
 .hm-record b,
 .hm-record .hm-mes,
 .hm-record small {
-  color: #fff;
+  color: var(--tinta);
 }
 .hm-record b {
   font-weight: 700;
 }
-.hm-record .hm-mes span {
+.hm-etiqueta {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -85%);
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--tinta);
   color: var(--estrella);
+  font-family: var(--f-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 @media (max-width: 1020px) {
   .hm-fila {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    gap: 14px;
   }
 }
 @media (max-width: 760px) {
