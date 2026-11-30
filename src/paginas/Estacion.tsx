@@ -586,23 +586,11 @@ export default function Estacion({ slug, prevision }: Props) {
 
       <CabeceraSeccion titulo="Precipitación acumulada" nota="Incluida la precipitación de hoy" />
       <div className={!empiezaAnio ? "rejilla-3" : "rejilla-2"}>
-        {!empiezaAnio && <LluviaAnio anio={hoyFecha.slice(0, 4)} total={e.lluvia.anio} meses={meses ?? null} />}
-        <section className="tarjeta">
-          <h3>Año hidrológico</h3>
-          <p className="suave">Desde el 1 de octubre</p>
-          <p className="numero-medio lluvia">
-            {n(e.lluvia.hidrologico)}
-            <sup>mm</sup>
-          </p>
-        </section>
-        <section className="tarjeta">
-          <h3>Año agrícola</h3>
-          <p className="suave">Desde el 1 de septiembre</p>
-          <p className="numero-medio lluvia">
-            {n(e.lluvia.agricola)}
-            <sup>mm</sup>
-          </p>
-        </section>
+        {!empiezaAnio && (
+          <LluviaPeriodo titulo={`Año ${hoyFecha.slice(0, 4)}`} nota="Desde el 1 de enero" inicio={1} hoy={hoyFecha} total={e.lluvia.anio} meses={meses ?? null} />
+        )}
+        <LluviaPeriodo titulo="Año hidrológico" nota="Desde el 1 de octubre" inicio={10} hoy={hoyFecha} total={e.lluvia.hidrologico} meses={meses ?? null} />
+        <LluviaPeriodo titulo="Año agrícola" nota="Desde el 1 de septiembre" inicio={9} hoy={hoyFecha} total={e.lluvia.agricola} meses={meses ?? null} />
       </div>
 
       <CabeceraSeccion titulo="Extremos y récords" nota={e.desde ? `Datos desde el ${fechaCorta(e.desde, true)}` : undefined} />
@@ -626,42 +614,62 @@ export default function Estacion({ slug, prevision }: Props) {
 }
 
 /**
- * Lluvia del año en curso, comparada con el año (completo) más lluvioso y el más seco del histórico:
- * «54 mm menos que 2025, el año más lluvioso».
+ * Lluvia de un periodo anual en curso (año natural, hidrológico o agrícola), comparada con el periodo completo más
+ * lluvioso y el más seco del histórico: «54 mm menos que 2025, el año más lluvioso».
  */
-function LluviaAnio({ anio, total, meses }: { anio: string; total: number | null; meses: ResumenMes[] | null }) {
-  // Totales de los años completos (con casi todos los días: los huecos de unos pocos días no lo invalidan)
-  const anios = new Map<string, { lluvia: number; dias: number }>();
+function LluviaPeriodo({
+  titulo,
+  nota,
+  inicio,
+  hoy,
+  total,
+  meses,
+}: {
+  titulo: string;
+  nota: string;
+  /** Mes en que empieza el periodo (1: enero, 9: septiembre, 10: octubre) */
+  inicio: number;
+  hoy: string;
+  total: number | null;
+  meses: ResumenMes[] | null;
+}) {
+  // Año en que empieza el periodo de un mes «aaaa-mm» y su nombre («2025» o «2025-26»)
+  const empieza = (mes: string) => Number(mes.slice(0, 4)) - (Number(mes.slice(5, 7)) < inicio ? 1 : 0);
+  const nombre = (a: number) => (inicio === 1 ? String(a) : `${a}-${String(a + 1).slice(2)}`);
+  const actual = empieza(hoy.slice(0, 7));
+  // Totales de los periodos completos (con casi todos los días: unos pocos días de hueco no lo invalidan)
+  const periodos = new Map<number, { lluvia: number; dias: number }>();
   for (const m of meses ?? []) {
-    const a = m.mes.slice(0, 4);
-    if (a === anio) continue;
-    const t = anios.get(a) ?? { lluvia: 0, dias: 0 };
+    const a = empieza(m.mes);
+    if (a >= actual) continue;
+    const t = periodos.get(a) ?? { lluvia: 0, dias: 0 };
     t.lluvia += m.lluvia;
     t.dias += m.dias;
-    anios.set(a, t);
+    periodos.set(a, t);
   }
-  const completos = [...anios].filter(([, t]) => t.dias >= 355).map(([a, t]) => ({ anio: a, lluvia: Math.round(t.lluvia * 10) / 10 }));
+  const completos = [...periodos].filter(([, t]) => t.dias >= 355).map(([a, t]) => ({ nombre: nombre(a), lluvia: Math.round(t.lluvia * 10) / 10 }));
   const mas = completos.reduce<(typeof completos)[number] | null>((b, x) => (!b || x.lluvia > b.lluvia ? x : b), null);
   const menos = completos.reduce<(typeof completos)[number] | null>((b, x) => (!b || x.lluvia < b.lluvia ? x : b), null);
-  const comparar = (ref: { anio: string; lluvia: number }, cual: string) => {
+  const comparar = (ref: { nombre: string; lluvia: number }, cual: string) => {
     if (total === null) return null;
     const d = Math.round((total - ref.lluvia) * 10) / 10;
     return (
       <p className="suave">
-        {d === 0 ? "Igual que" : <><b>{n(Math.abs(d))} mm {d < 0 ? "menos" : "más"}</b> que</>} {ref.anio}, el año {cual} ({n(ref.lluvia)} mm)
+        {d === 0 ? "Igual que" : <><b>{n(Math.abs(d))} mm {d < 0 ? "menos" : "más"}</b> que</>} {ref.nombre}, el {cual} ({n(ref.lluvia)} mm)
       </p>
     );
   };
+  const tipo = inicio === 1 ? "año" : inicio === 10 ? "año hidrológico" : "año agrícola";
   return (
     <section className="tarjeta">
-      <h3>Año {anio}</h3>
-      <p className="suave">Desde el 1 de enero</p>
+      <h3>{titulo}</h3>
+      <p className="suave">{nota}</p>
       <p className="numero-medio lluvia">
         {n(total)}
         <sup>mm</sup>
       </p>
-      {mas && comparar(mas, "más lluvioso")}
-      {menos && menos.anio !== mas?.anio && comparar(menos, "menos lluvioso")}
+      {mas && comparar(mas, `${tipo} más lluvioso`)}
+      {menos && menos.nombre !== mas?.nombre && comparar(menos, `${tipo} menos lluvioso`)}
     </section>
   );
 }
