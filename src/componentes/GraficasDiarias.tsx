@@ -293,10 +293,12 @@ export function TablaHistoricoMeses({ meses }: { meses: ResumenMes[] }) {
                     className={esRecord ? "hm-celda hm-record" : "hm-celda"}
                     title={c ? `${MESES_CORTOS[i]} de ${c.anio}: ${n(c.v)} ${unidad}${esRecord ? " · récord de la estación" : ""}` : undefined}
                   >
-                    <span className="hm-mes">
-                      {MESES_CORTOS[i]}
-                      {esRecord && <span aria-label="récord de la estación"> ★</span>}
-                    </span>
+                    {esRecord && (
+                      <span className="hm-estrella" aria-label="récord de la estación">
+                        ★
+                      </span>
+                    )}
+                    <span className="hm-mes">{MESES_CORTOS[i]}</span>
                     <b>{c ? n(c.v) : "—"}</b>
                     <small>{c?.anio ?? " "}</small>
                   </li>

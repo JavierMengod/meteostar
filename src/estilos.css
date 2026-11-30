@@ -4246,16 +4246,9 @@ h3 {
   font-size: 0.82rem;
   color: var(--texto-suave);
 }
-.hm-muestra {
-  display: inline-grid;
-  place-items: center;
-  width: 1.4em;
-  height: 1.4em;
+.hm-leyenda .hm-muestra {
   margin-right: 4px;
-  border-radius: 4px;
-  background: var(--estrella);
-  color: var(--tinta);
-  font-size: 0.8em;
+  vertical-align: -3px;
 }
 .hm-fila {
   display: grid;
@@ -4287,7 +4280,7 @@ h3 {
 .hm-meses {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 4px;
+  gap: 10px 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -4320,26 +4313,51 @@ h3 {
   font-size: 0.68rem;
   color: var(--texto-suave);
 }
-/* El récord de la estación: casilla rellena con el color del dato y la estrella */
+/*
+ * El récord de la estación: casilla rellena con el color del dato y una estrella en la esquina. Vale para todos los
+ * temas sin depender de sus tonos: el texto de la casilla va en blanco o negro según lo claro que sea el color
+ * del dato, y la estrella va en su propia insignia
+ * sobre casi negro o blanco (nunca dorado sobre rojo, que en algunos temas son casi el mismo color).
+ */
 .hm-record {
+  position: relative;
   background: var(--hm-color);
-  box-shadow: inset 0 0 0 2px var(--estrella);
 }
 .hm-record b,
 .hm-record .hm-mes,
 .hm-record small {
-  color: #fff;
+  color: var(--superficie);
+  /* Blanco o negro según lo claro que sea el color del dato (en cada tema), para que siempre se lea */
+  color: oklch(from var(--hm-color) clamp(0, (0.6 - l) * 1000, 1) 0 0);
 }
 .hm-record b {
   font-weight: 700;
 }
-.hm-record .hm-mes span {
+.hm-estrella,
+.hm-muestra {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--tinta);
+  /* Casi negro o blanco, lo contrario de la estrella de cada tema */
+  background: oklch(from var(--estrella) clamp(0.2, (0.62 - l) * 1000, 1) 0 0);
+  box-shadow: 0 0 0 1.5px var(--hm-color, var(--texto-suave));
   color: var(--estrella);
+  font-size: 11px;
+  line-height: 1;
+}
+.hm-estrella {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  z-index: 1;
 }
 @media (max-width: 1020px) {
   .hm-fila {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    gap: 12px;
   }
 }
 @media (max-width: 760px) {
