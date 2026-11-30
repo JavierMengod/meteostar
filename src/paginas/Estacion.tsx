@@ -24,6 +24,7 @@ import {
   DiariaViento,
   prepararDias,
   TablaMeses,
+  TablaHistoricoMeses,
   mesesComoDias,
 } from "../componentes/GraficasDiarias";
 import { faseDelDia } from "../componentes/Paisaje";
@@ -600,6 +601,8 @@ export default function Estacion({ slug, prevision }: Props) {
             <>
               <CabeceraSeccion titulo="Mes a mes" nota="Medias, totales y días señalados de cada mes" />
               <TablaMeses meses={meses} />
+              <CabeceraSeccion titulo="Histórico por mes" nota="El récord de cada mes entre todos los años, y el año en que se dio" />
+              <TablaHistoricoMeses meses={meses} />
             </>
           )}
         </>

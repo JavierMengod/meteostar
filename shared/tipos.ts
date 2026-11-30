@@ -228,6 +228,10 @@ export interface ResumenMes {
   presionMin: number | null;
   humMax: number | null;
   humMin: number | null;
+  /** Lluvia del día más lluvioso, mínima más alta y máxima más baja del mes */
+  lluviaMax: number | null;
+  tminMax: number | null;
+  tmaxMin: number | null;
 }
 
 /** Cómo va la importación del histórico de una estación (cola común de importaciones). */

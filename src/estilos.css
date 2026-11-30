@@ -4237,6 +4237,17 @@ h3 {
 }
 
 /* Tabla «Mes a mes»: selector del año */
+.tabla-historico-meses td small {
+  display: block;
+  font-size: 0.72rem;
+}
+.tabla-historico-meses tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--superficie);
+  white-space: normal;
+  min-width: 150px;
+}
 .tabla-meses-anio {
   display: inline-flex;
   gap: 8px;

@@ -235,6 +235,76 @@ export function DiariaRayos(p: Props) {
   );
 }
 
+// ----- Histórico por mes (récords de cada mes del calendario, entre todos los años) -----
+
+const MESES_CORTOS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+/** Filas: [título, valor de un mes, true si gana el más alto, unidad, decimales] */
+const FILAS_HISTORICO: [string, (m: ResumenMes) => number | null, boolean, string, number][] = [
+  ["Temperatura máxima absoluta", (m) => m.tmax, true, "°", 1],
+  ["Temperatura mínima absoluta", (m) => m.tmin, false, "°", 1],
+  ["Temperatura media más alta", (m) => m.media, true, "°", 1],
+  ["Temperatura media más baja", (m) => m.media, false, "°", 1],
+  ["Media de las máximas más alta", (m) => m.mediaMax, true, "°", 1],
+  ["Media de las mínimas más baja", (m) => m.mediaMin, false, "°", 1],
+  ["Mínima más alta", (m) => m.tminMax, true, "°", 1],
+  ["Máxima más baja", (m) => m.tmaxMin, false, "°", 1],
+  ["Lluvia máxima en un día", (m) => m.lluviaMax, true, " mm", 1],
+  ["Lluvia máxima del mes", (m) => (m.dias ? m.lluvia : null), true, " mm", 1],
+  ["Lluvia mínima del mes", (m) => (m.dias ? m.lluvia : null), false, " mm", 1],
+  ["Racha máxima", (m) => m.racha, true, " km/h", 1],
+];
+
+/** Tabla «Histórico por mes»: para cada mes del calendario, el récord de cada dato y el año en que se dio. */
+export function TablaHistoricoMeses({ meses }: { meses: ResumenMes[] }) {
+  const porMes = MESES_CORTOS.map((_, i) => meses.filter((m) => Number(m.mes.slice(5, 7)) === i + 1));
+  const anios = new Set(meses.map((m) => m.mes.slice(0, 4)));
+  return (
+    <div className="tarjeta tabla-meses tabla-historico-meses">
+      <table>
+        <thead>
+          <tr>
+            <th>{anios.size > 1 ? `${[...anios].sort()[0]} – ${[...anios].sort().at(-1)}` : [...anios][0]}</th>
+            {MESES_CORTOS.map((m) => (
+              <th key={m}>{m}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {FILAS_HISTORICO.map(([titulo, leer, alto, unidad, dec]) => (
+            <tr key={titulo}>
+              <th>{titulo}</th>
+              {porMes.map((lista, i) => {
+                let mejor: ResumenMes | null = null;
+                for (const m of lista) {
+                  const v = leer(m);
+                  if (v === null) continue;
+                  const b = mejor ? leer(mejor) : null;
+                  if (b === null || (alto ? v > b : v < b)) mejor = m;
+                }
+                const v = mejor ? leer(mejor) : null;
+                return (
+                  <td key={i}>
+                    {v === null || !mejor ? (
+                      "—"
+                    ) : (
+                      <>
+                        {n(v, dec)}
+                        {unidad}
+                        <small className="suave">{mejor.mes.slice(0, 4)}</small>
+                      </>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 // ----- Tabla por meses -----
 
 /** Tabla «Mes a mes» de un año (el que se elija; por defecto, el último con datos). */

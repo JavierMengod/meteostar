@@ -201,7 +201,8 @@ export async function resumenMensual(db: D1Database, estacionId: number): Promis
          max(racha_max) AS racha, coalesce(sum(tmin < 0), 0) AS heladas, coalesce(sum(tmax >= 30), 0) AS calor, sum(rayos) AS rayos,
          round(avg(CASE WHEN viento_n > 0 THEN viento_suma * 1.0 / viento_n END), 1) AS vientoMedio,
          round(avg(presion_max), 1) AS presionMax, round(avg(presion_min), 1) AS presionMin,
-         round(avg(hum_max)) AS humMax, round(avg(hum_min)) AS humMin
+         round(avg(hum_max)) AS humMax, round(avg(hum_min)) AS humMin,
+         max(lluvia) AS lluviaMax, max(tmin) AS tminMax, min(tmax) AS tmaxMin
        FROM resumen_diario WHERE estacion_id = ? GROUP BY mes ORDER BY mes`,
     )
     .bind(estacionId)
