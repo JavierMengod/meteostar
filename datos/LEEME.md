@@ -94,3 +94,11 @@ Londres (la de la consola) en lugar de la española.
 npx wrangler d1 execute meteostar --remote --file datos/extremos-villastar.sql
 npx wrangler d1 execute meteostar --remote --command "DELETE FROM cache WHERE clave LIKE 'extremos%' OR clave LIKE 'meses/%'"
 ```
+
+# Corrección con la hoja de la estación (30/11/2026)
+
+`correccion-hoja-villastar.sql`: pone en `resumen_diario` de Villastar las cifras de la hoja «METEOROLOGÍA VILLASTAR.xlsx»
+(máxima, mínima, viento máximo, racha, lluvia y medias) donde no cuadraban, del 1/1/2025 al 18/11/2026, y del 19 al 29/11
+los extremos de Weather Underground (solo si son más extremos). No toca el viento máximo de julio–octubre de 2025, donde
+la hoja repite el viento medio. Desde entonces, `worker/extremos-wu.ts` mezcla cada media hora los extremos de la consola
+(resumen diario de Weather Underground) en los últimos 7 días.

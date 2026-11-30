@@ -16,6 +16,7 @@ export interface ExtremosDia {
   hum_min?: number | null;
   presion_max?: number | null;
   presion_min?: number | null;
+  viento_max?: number | null;
   racha_max?: number | null;
 }
 

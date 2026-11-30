@@ -14,6 +14,7 @@ import { actualizarHistorico, refrescarResumenes } from "./historico-aforos";
 import { archivarRadar } from "./radar";
 import { actualizarSatelite } from "./seguimiento";
 import { limpiarCache } from "./cache";
+import { completarExtremosWU } from "./extremos-wu";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -76,6 +77,10 @@ export default {
       // Una vez al día (03:08 UTC): medias diarias de los aforos (los resúmenes se rehacen poco a poco con las lecturas)
       const d = new Date(controller.scheduledTime);
       if (d.getUTCHours() === 3 && d.getUTCMinutes() < 10) ctx.waitUntil(actualizarHistorico(env).catch((e) => console.error("histórico aforos", e)));
+      // Cada media hora: extremos del día de la consola (vía Weather Underground) para las estaciones propias
+      if (d.getUTCMinutes() < 10 || (d.getUTCMinutes() >= 30 && d.getUTCMinutes() < 40)) {
+        ctx.waitUntil(completarExtremosWU(env).catch((e) => console.error("extremos WU", e)));
+      }
       return;
     }
     // Cada minuto: estaciones que se leen por API
