@@ -3,6 +3,7 @@ import type { Extremo, Extremos, Lectura, PuntoHistorico, ResumenDiario, VientoM
 import type { ExtremosDia } from "./conectores";
 import { fechaLocal, fechaAnterior } from "./fechas";
 import { enCacheD1 } from "./cache";
+import { type Anterior, CONTADORES, COLUMNA_BRUTA, FUENTES_CON_CONTADOR, contadorDelDia } from "./contadores";
 
 const COLUMNAS = [
   "ts", "fuente", "temp", "hum", "rocio", "sensacion", "presion", "presion_abs", "viento", "racha",
@@ -20,9 +21,24 @@ export const DIAS_LECTURAS = 8;
 export async function guardarLectura(db: D1Database, estacionId: number, l: Lectura): Promise<boolean> {
   const directa = l.fuente === "directo" || l.fuente === "push";
   const verbo = directa ? "INSERT OR REPLACE" : "INSERT OR IGNORE";
-  const sql = `${verbo} INTO lecturas (estacion_id, ${COLUMNAS.join(", ")}) VALUES (?, ${COLUMNAS.map(() => "?").join(", ")})`;
+  // Lluvia y rayos del día: la consola los pone a cero a la medianoche de su zona horaria; se guarda su valor bruto
+  // y lo contado desde la medianoche de Madrid (ver contadores.ts)
+  const brutos: (number | null)[] = [null, null];
+  if (FUENTES_CON_CONTADOR.has(l.fuente) && (l.lluvia_dia != null || l.rayos != null)) {
+    const ant = await db
+      .prepare("SELECT ts, lluvia_dia, lluvia_bruta, rayos, rayos_bruto FROM lecturas WHERE estacion_id = ? AND ts < ? ORDER BY ts DESC LIMIT 1")
+      .bind(estacionId, l.ts)
+      .first<Anterior>();
+    l = { ...l };
+    CONTADORES.forEach((k, i) => {
+      brutos[i] = l[k] ?? null;
+      l[k] = contadorDelDia(l[k] ?? null, l.ts, k, ant);
+    });
+  }
+  const cols = [...COLUMNAS, ...CONTADORES.map((k) => COLUMNA_BRUTA[k])];
+  const sql = `${verbo} INTO lecturas (estacion_id, ${cols.join(", ")}) VALUES (?, ${cols.map(() => "?").join(", ")})`;
   // Los campos que una fuente no da (p. ej. los rayos) van como NULL
-  const r = await db.prepare(sql).bind(estacionId, ...COLUMNAS.map((c) => l[c] ?? null)).run();
+  const r = await db.prepare(sql).bind(estacionId, ...COLUMNAS.map((c) => l[c] ?? null), ...brutos).run();
   if (!r.meta.changes) return false;
   await actualizarResumen(db, estacionId, l);
   return true;
@@ -170,7 +186,7 @@ export async function guardarExtremosDia(db: D1Database, estacionId: number, fec
 }
 
 export async function ultimaLectura(db: D1Database, estacionId: number): Promise<Lectura | null> {
-  return db.prepare("SELECT * FROM lecturas WHERE estacion_id = ? ORDER BY ts DESC LIMIT 1").bind(estacionId).first<Lectura>();
+  return db.prepare(`SELECT ${COLUMNAS.join(", ")} FROM lecturas WHERE estacion_id = ? ORDER BY ts DESC LIMIT 1`).bind(estacionId).first<Lectura>();
 }
 
 export async function resumen(db: D1Database, estacionId: number, fecha: string): Promise<ResumenDiario | null> {
@@ -244,7 +260,7 @@ export async function borrarAntiguas(db: D1Database, ahora: number) {
 /** Lectura más cercana a un instante (con un margen de ±10 minutos, o ±40 para fuentes horarias). */
 export async function lecturaCerca(db: D1Database, estacionId: number, ts: number, margen = 600): Promise<Lectura | null> {
   return db
-    .prepare("SELECT * FROM lecturas WHERE estacion_id = ? AND ts BETWEEN ? AND ? ORDER BY abs(ts - ?) LIMIT 1")
+    .prepare(`SELECT ${COLUMNAS.join(", ")} FROM lecturas WHERE estacion_id = ? AND ts BETWEEN ? AND ? ORDER BY abs(ts - ?) LIMIT 1`)
     .bind(estacionId, ts - margen, ts + margen, ts)
     .first<Lectura>();
 }
