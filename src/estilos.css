@@ -332,6 +332,21 @@ h3 {
 .hero-texto {
   padding: 30px 28px 10px;
 }
+/* Cabecera con foto: más alta para que quepan el cielo y el pueblo, y un velo abajo para leer el texto */
+.hero.con-foto {
+  min-height: 340px;
+}
+.hero-foto {
+  object-fit: cover;
+  object-position: 60% 62%;
+}
+.hero.con-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent 45%, rgb(0 0 0 / 0.45));
+}
 .hero.derecha .hero-texto {
   text-align: right;
   margin-top: auto;

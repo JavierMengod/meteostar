@@ -33,6 +33,11 @@ import RosaViento, { CLASES_VIENTO } from "../componentes/RosaViento";
 import { usePeticion } from "../datos";
 import { beaufort, capital, conSigno, fechaCompleta, fechaCorta, fechaDe, hora, n, nivelUv, nombreMes, soloMes, sumarDias } from "../formato";
 
+/** Fotos de fondo de la cabecera por estación (en public/fondos). */
+const FOTOS_FONDO: Record<string, string> = {
+  villastar: "/fondos/villastar.webp",
+};
+
 const PERIODOS = [
   { horas: 24, nombre: "24 h" },
   { horas: 48, nombre: "48 h" },
@@ -209,6 +214,7 @@ export default function Estacion({ slug, prevision }: Props) {
         fase={fase}
         compacto
         alineacion="derecha"
+        foto={FOTOS_FONDO[estacion.slug]}
         antetitulo={
           <span className="mono">
             {estacion.tipo !== "particular" ? `${(estacion.red ?? "OFICIAL").toUpperCase()} · ` : ""}

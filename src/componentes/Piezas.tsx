@@ -13,6 +13,7 @@ export function Hero({
   pie,
   alineacion = "izquierda",
   compacto = false,
+  foto,
 }: {
   fase: Fase;
   antetitulo?: ReactNode;
@@ -21,10 +22,12 @@ export function Hero({
   pie?: ReactNode;
   alineacion?: "izquierda" | "derecha";
   compacto?: boolean;
+  /** Foto de fondo propia (en vez del paisaje dibujado) */
+  foto?: string;
 }) {
   return (
-    <section className={`hero ${compacto ? "compacto" : ""} ${alineacion}`}>
-      <Paisaje fase={fase} />
+    <section className={`hero ${compacto ? "compacto" : ""} ${alineacion} ${foto ? "con-foto" : ""}`}>
+      {foto ? <img className="paisaje hero-foto" src={foto} alt="" decoding="async" /> : <Paisaje fase={fase} />}
       <div className="hero-texto">
         {antetitulo && <p className="hero-ante">{antetitulo}</p>}
         <h1>{titulo}</h1>
