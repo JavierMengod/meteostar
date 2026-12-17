@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import publica from "../worker/api/publica";
 import { pedirOpenMeteo } from "../worker/prevision";
 import { deHex } from "../worker/radar";
+import { actualizarSatelite, imagenSatelite, leerIndice } from "../worker/seguimiento";
 
 const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as any;
 /** Base de datos de mentira: responde siempre lo mismo */
@@ -103,5 +104,36 @@ describe("teselas del radar", () => {
     const r = await pedir("/radar/tesela/1/7/63/48", db({ png: "89504E470D0A1A0A" }));
     expect(r.headers.get("content-type")).toBe("image/png");
     expect([...new Uint8Array(await r.arrayBuffer())]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  });
+});
+
+describe("satélite y cupo de escrituras de KV", () => {
+  const imagen = () => new Response("jpg", { headers: { "content-type": "image/jpeg" } });
+  it("si no se puede guardar, la imagen se sirve igual", async () => {
+    vi.stubGlobal("fetch", async () => imagen());
+    const IMAGENES = { get: async () => null, put: async () => { throw new Error("KV put() limit exceeded for the day"); } };
+    expect((await imagenSatelite({ IMAGENES } as any, "color", "2026-12-01T10:00:00Z"))?.byteLength).toBe(3);
+  });
+  it("cada pasada escribe un solo índice y conserva el antiguo", async () => {
+    const ultima = "2026-12-17T18:00:00Z";
+    const antigua = "2026-12-17T17:50:00Z";
+    const kv = new Map<string, any>([
+      ["sat-indice:color", { ok: [antigua], fallos: {} }],
+      ["sat-indice:infrarrojo", { ok: [antigua], fallos: {} }],
+    ]);
+    const escritas: string[] = [];
+    const env = {
+      IMAGENES: {
+        get: async (k: string) => kv.get(k) ?? null,
+        put: async (k: string, v: any) => { escritas.push(k); kv.set(k, typeof v === "string" ? JSON.parse(v) : v); },
+      },
+    } as any;
+    vi.stubGlobal("fetch", async (url: string) =>
+      url.includes("GetCapabilities") ? new Response(`<Dimension name="time" default="x">2026-12-01T00:00:00Z/${ultima}/PT10M</Dimension>`) : imagen(),
+    );
+    await actualizarSatelite(env, ctx, 2);
+    expect(escritas.sort()).toEqual([`sat:color:${ultima}`, `sat:infrarrojo:${ultima}`, "sat-indice"].sort());
+    expect((await leerIndice(env, "color")).ok).toEqual([antigua, ultima]);
+    expect((await leerIndice(env, "infrarrojo")).ok).toEqual([antigua, ultima]);
   });
 });

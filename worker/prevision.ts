@@ -90,7 +90,7 @@ const VIGENCIA = 1800;
 /** Segundos que se conserva la última previsión buena, por si Open-Meteo falla */
 const RESPALDO = 12 * 3600;
 /** Como mucho tantos lugares guardados (la ruta es pública: cualquiera puede pedir cualquier punto) */
-const MAX_GUARDADAS = 200;
+const MAX_GUARDADAS = 50;
 
 /** Pide la previsión a Open-Meteo. Si falla la conexión o el servidor (5xx), lo intenta una vez más. */
 export async function pedirOpenMeteo(url: string, espera = 400): Promise<any> {
