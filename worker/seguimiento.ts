@@ -86,10 +86,15 @@ interface Indice {
 }
 
 const claveKV = (tipo: CapaSatelite, t: string) => `sat:${tipo}:${t}`;
-const claveIndice = (tipo: CapaSatelite) => `sat-indice:${tipo}`;
+/** Un solo índice para las dos capas: KV admite 1.000 escrituras al día en el plan gratuito y esto se escribe cada 10 minutos */
+const CLAVE_INDICE = "sat-indice";
+const claveIndiceAntigua = (tipo: CapaSatelite) => `sat-indice:${tipo}`;
 
-async function leerIndice(env: Env, tipo: CapaSatelite): Promise<Indice> {
-  const j = await env.IMAGENES.get<Indice | string[]>(claveIndice(tipo), "json");
+export async function leerIndice(env: Env, tipo: CapaSatelite): Promise<Indice> {
+  const comun = await env.IMAGENES.get<Partial<Record<CapaSatelite, Indice>>>(CLAVE_INDICE, "json");
+  if (comun?.[tipo]) return comun[tipo];
+  // Hasta la primera pasada del cron tras actualizar: el índice antiguo, uno por capa
+  const j = await env.IMAGENES.get<Indice | string[]>(claveIndiceAntigua(tipo), "json");
   if (!j) return { ok: [], fallos: {} };
   return Array.isArray(j) ? { ok: j, fallos: {} } : j;
 }
@@ -112,18 +117,27 @@ export function urlWms(capa: string, t: string): string {
 }
 
 /** Descarga una imagen de EUMETSAT y la guarda en KV: las recientes 26 h, las antiguas 3 días. */
-async function descargar(env: Env, tipo: CapaSatelite, t: string): Promise<ArrayBuffer | null> {
+async function descargar(env: Env, tipo: CapaSatelite, t: string, alFallarKV?: (e: unknown) => void): Promise<ArrayBuffer | null> {
   const r = await fetch(urlWms(CAPAS_SATELITE[tipo], t), { signal: AbortSignal.timeout(60_000) });
   if (!r.ok || !r.headers.get("content-type")?.startsWith("image/")) return null;
   const datos = await r.arrayBuffer();
   const reciente = Date.now() - Date.parse(t) < HORAS_GUARDADAS * 3600_000;
-  await env.IMAGENES.put(claveKV(tipo, t), datos, { expirationTtl: reciente ? 26 * 3600 : 3 * 86400 });
+  try {
+    await env.IMAGENES.put(claveKV(tipo, t), datos, { expirationTtl: reciente ? 26 * 3600 : 3 * 86400 });
+  } catch (e) {
+    if (!alFallarKV) throw e;
+    alFallarKV(e);
+  }
   return datos;
 }
 
 /** Imagen de un instante: desde KV o, si aún no está, descargándola. */
 export async function imagenSatelite(env: Env, tipo: CapaSatelite, t: string): Promise<ArrayBuffer | null> {
-  return (await env.IMAGENES.get(claveKV(tipo, t), "arrayBuffer")) ?? descargar(env, tipo, t);
+  return (
+    (await env.IMAGENES.get(claveKV(tipo, t), "arrayBuffer")) ??
+    // Si se ha agotado el cupo diario de escrituras de KV, la imagen se sirve igual, sin guardarla
+    descargar(env, tipo, t, (e) => console.error(`satélite ${tipo} ${t}, sin guardar: ${e}`))
+  );
 }
 
 /**
@@ -195,7 +209,6 @@ export async function actualizarSatelite(env: Env, ctx: Ctx, limite = 40) {
       }),
     );
   }
-  for (const [tipo, { ok, fallos }] of indices) {
-    await env.IMAGENES.put(claveIndice(tipo), JSON.stringify({ ok: [...ok].sort(), fallos } satisfies Indice));
-  }
+  const comun = Object.fromEntries([...indices].map(([tipo, { ok, fallos }]) => [tipo, { ok: [...ok].sort(), fallos } satisfies Indice]));
+  await env.IMAGENES.put(CLAVE_INDICE, JSON.stringify(comun));
 }

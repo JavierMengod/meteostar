@@ -137,7 +137,12 @@ export default function EmbalseDetalle({ slug }: { slug: string }) {
         </div>
       </div>
 
-      {!conHistorico && (
+      {!conHistorico && e.fecha && (
+        <p className="tarjeta aviso-sin-historico seccion">
+          MapasDeEmbalses.es no responde ahora mismo: se muestra el último dato guardado. El histórico volverá cuando se recupere el servicio.
+        </p>
+      )}
+      {!conHistorico && !e.fecha && (
         <p className="tarjeta aviso-sin-historico seccion">
           Este embalse no sale en el boletín semanal del MITECO: solo hay el dato reciente del {e.reciente?.fuente ?? "SAIH"}
           {e.reciente?.nivel != null && ` (cota ${n(e.reciente.nivel, 2)} m)`}, sin histórico con el

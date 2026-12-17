@@ -11,6 +11,15 @@ const AGENTE = "Meteostar/1.0 (web meteorologica sin animo de lucro)";
 
 type Ctx = { waitUntil(p: Promise<unknown>): void };
 
+class ErrorApi extends Error {
+  constructor(
+    readonly estado: number,
+    ruta: string,
+  ) {
+    super(`MapasDeEmbalses HTTP ${estado} en ${ruta}`);
+  }
+}
+
 async function pedir(ruta: string, segundos: number, ctx: Ctx): Promise<any> {
   const url = `${API}${ruta}`;
   const cache = caches.default;
@@ -18,7 +27,7 @@ async function pedir(ruta: string, segundos: number, ctx: Ctx): Promise<any> {
   const guardada = await cache.match(clave);
   if (guardada) return guardada.json();
   const r = await fetch(url, { headers: { "User-Agent": AGENTE, Accept: "application/json" }, signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`MapasDeEmbalses HTTP ${r.status} en ${ruta}`);
+  if (!r.ok) throw new ErrorApi(r.status, ruta);
   const texto = await r.text();
   ctx.waitUntil(cache.put(clave, new Response(texto, { headers: { "Cache-Control": `public, max-age=${segundos}`, "Content-Type": "application/json" } })));
   return JSON.parse(texto);
@@ -142,7 +151,8 @@ async function guardarEmbalse(env: Env, ctx: Ctx, slug: string): Promise<Embalse
     await env.DB.prepare("UPDATE embalses SET datos = ?, actualizado = unixepoch() WHERE slug = ?").bind(JSON.stringify(e), slug).run();
     return e;
   } catch (err) {
-    console.error("embalse", slug, err);
+    // El mensaje, en el propio texto: los registros de Cloudflare solo guardaban la traza, sin el código HTTP
+    console.error(`embalse ${slug}: ${err}`);
     // Se marca igualmente para que un embalse que falla no bloquee a los demás (se conserva el último dato)
     await env.DB.prepare("UPDATE embalses SET actualizado = unixepoch() WHERE slug = ?").bind(slug).run();
     return null;
@@ -214,10 +224,19 @@ export function adaptarDetalle(ficha: any, historico: any[] | null): DetalleEmba
   };
 }
 
-export async function detalleEmbalse(slug: string, ctx: Ctx): Promise<DetalleEmbalse> {
-  const [ficha, hist] = await Promise.all([
-    pedir(`/embalses/${encodeURIComponent(slug)}`, 3600, ctx),
-    pedir(`/embalses/${encodeURIComponent(slug)}/historico`, 6 * 3600, ctx).catch(() => null),
-  ]);
-  return adaptarDetalle(ficha.data, hist?.data ?? null);
+/** Detalle de un embalse (null = no existe). Si la API falla, el último estado guardado, sin el histórico completo. */
+export async function detalleEmbalse(db: D1Database, slug: string, ctx: Ctx): Promise<DetalleEmbalse | null> {
+  try {
+    const [ficha, hist] = await Promise.all([
+      pedir(`/embalses/${encodeURIComponent(slug)}`, 3600, ctx),
+      pedir(`/embalses/${encodeURIComponent(slug)}/historico`, 6 * 3600, ctx).catch(() => null),
+    ]);
+    return adaptarDetalle(ficha.data, hist?.data ?? null);
+  } catch (e) {
+    if (e instanceof ErrorApi && e.estado === 404) return null;
+    const datos = await db.prepare("SELECT datos FROM embalses WHERE slug = ?").bind(slug).first<string>("datos");
+    if (!datos) throw e;
+    console.warn(`embalse ${slug}: ${e}; se sirve lo guardado`);
+    return { ...(JSON.parse(datos) as Embalse), municipio: null, anioConstruccion: null, uso: null, historico: [], haceUnAnio: null, mediaSemana: null };
+  }
 }
