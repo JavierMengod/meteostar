@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import publica from "../worker/api/publica";
+import { PUEBLOS } from "../worker/pueblos";
 import { describirLugar, leerTerremotos } from "../worker/terremotos";
 
 const TEXTO = `#EventID|Time|Latitude|Longitude|Depth/km|Author|Catalog|Contributor|ContributorID|MagType|Magnitude|MagAuthor|EventLocationName
@@ -29,6 +30,16 @@ describe("terremotos", () => {
     expect(describirLugar(40.281, -1.151)).toBe("Junto a Villastar");
     expect(describirLugar(40.4456, -1.10646)).toMatch(/^A \d+ km al \w+ de \S/);
     expect(describirLugar(43.05, -0.45)).toContain("(Francia)");
+  });
+  it("encuentra el mismo pueblo que comparando con todos", () => {
+    expect(PUEBLOS.every((p, i) => !i || PUEBLOS[i - 1][1] <= p[1])).toBe(true);
+    for (let lat = 39.3; lat <= 43.1; lat += 0.19) {
+      for (let lon = -2.8; lon <= 1.3; lon += 0.23) {
+        const d = (p: (typeof PUEBLOS)[number]) => Math.hypot((lat - p[1]) * 110.57, (lon - p[2]) * 111.32 * Math.cos((lat * Math.PI) / 180));
+        const cerca = PUEBLOS.reduce((a, b) => (d(b) < d(a) ? b : a));
+        expect(describirLugar(lat, lon)).toContain(cerca[0]);
+      }
+    }
   });
   it("sin terremotos (204) devuelve una lista vacía", async () => {
     vi.stubGlobal("fetch", async () => new Response(null, { status: 204 }));

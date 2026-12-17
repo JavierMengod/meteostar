@@ -29,20 +29,29 @@ const desplazamiento = (lat1: number, lon1: number, lat2: number, lon2: number) 
 
 /** «A 6 km al este de Cella», con el pueblo más cercano. */
 export function describirLugar(lat: number, lon: number): string {
-  // Cuentas sueltas y sin objetos: un año son cientos de terremotos por mil pueblos, con 10 ms de CPU por petición
+  // Los pueblos van ordenados por latitud: se parte del más próximo en latitud y se avanza hacia los dos lados hasta que
+  // solo esa diferencia ya supera la distancia del mejor. Así un año entero cabe en los 10 ms de CPU del plan gratuito
   const porGrado = 111.32 * Math.cos(lat * RAD);
+  let ini = 0;
+  let fin = PUEBLOS.length;
+  while (ini < fin) {
+    const medio = (ini + fin) >> 1;
+    if (PUEBLOS[medio][1] < lat) ini = medio + 1;
+    else fin = medio;
+  }
   let mejor = PUEBLOS[0];
   let distancia = Infinity;
-  for (let i = 0; i < PUEBLOS.length; i++) {
-    const p = PUEBLOS[i];
-    const y = (lat - p[1]) * 110.57;
-    const y2 = y * y;
-    if (y2 >= distancia) continue;
-    const x = (lon - p[2]) * porGrado;
-    const d = x * x + y2;
-    if (d < distancia) {
-      distancia = d;
-      mejor = p;
+  for (const paso of [1, -1]) {
+    for (let i = paso === 1 ? ini : ini - 1; i >= 0 && i < PUEBLOS.length; i += paso) {
+      const p = PUEBLOS[i];
+      const y = (lat - p[1]) * 110.57;
+      if (y * y >= distancia) break;
+      const x = (lon - p[2]) * porGrado;
+      const d = x * x + y * y;
+      if (d < distancia) {
+        distancia = d;
+        mejor = p;
+      }
     }
   }
   const km = Math.round(Math.sqrt(distancia));
