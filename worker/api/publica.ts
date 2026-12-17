@@ -37,6 +37,12 @@ export const ahora = () => Math.floor(Date.now() / 1000);
 
 const app = new Hono<{ Bindings: Env; Variables: { estacion: FilaEstacion } }>();
 
+// Los errores no se guardan nunca en el navegador: si no, un fallo de un segundo se seguiría viendo varios minutos
+app.use("*", async (c, next) => {
+  await next();
+  if (c.res.status >= 400) c.header("Cache-Control", "no-store");
+});
+
 // ----- Recepción de datos (envío directo) -----
 // La consola se configura con la ruta /api/ingest/<clave de la estación>.
 // Protocolo Ecowitt: POST con formulario. Protocolo Weather Underground: GET con parámetros.
@@ -332,10 +338,11 @@ app.get("/embalses/:slug", async (c) => {
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) return c.json({ error: "embalse no válido" }, 400);
   try {
     c.header("Cache-Control", "public, max-age=600");
-    return c.json(await detalleEmbalse(slug, c.executionCtx));
+    const detalle = await detalleEmbalse(c.env.DB, slug, c.executionCtx);
+    return detalle ? c.json(detalle) : c.json({ error: "no encontrado" }, 404);
   } catch (e) {
-    console.error(e);
-    return c.json({ error: "no encontrado" }, 404);
+    console.error(`embalse ${slug}: ${e}`);
+    return c.json({ error: "MapasDeEmbalses.es no responde ahora mismo" }, 503);
   }
 });
 
@@ -351,7 +358,7 @@ app.get("/prevision", async (c) => {
   }
   try {
     c.header("Cache-Control", "public, max-age=600");
-    return c.json(await obtenerPrevision(lugar, c.executionCtx));
+    return c.json(await obtenerPrevision(c.env.DB, lugar, c.executionCtx));
   } catch (e) {
     console.error(e);
     return c.json({ error: "previsión no disponible" }, 502);

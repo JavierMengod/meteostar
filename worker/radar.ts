@@ -87,8 +87,20 @@ export async function radar(env: Env, ctx: Ctx): Promise<RespuestaRadar> {
   };
 }
 
-/** Una tesela archivada. */
-export async function teselaRadar(env: Env, t: number, z: number, x: number, y: number): Promise<ArrayBuffer | null> {
-  const fila = await env.DB.prepare("SELECT png FROM radar_teselas WHERE t = ? AND z = ? AND x = ? AND y = ?").bind(t, z, x, y).first<{ png: ArrayBuffer }>();
-  return fila?.png ?? null;
+const cifra = (c: number) => (c < 58 ? c - 48 : c - 55);
+
+/** Bytes de un texto hexadecimal en mayúsculas (el de hex() de SQLite). */
+export function deHex(texto: string): Uint8Array<ArrayBuffer> {
+  const bytes = new Uint8Array(texto.length >> 1);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = (cifra(texto.charCodeAt(2 * i)) << 4) | cifra(texto.charCodeAt(2 * i + 1));
+  return bytes;
+}
+
+/**
+ * Una tesela archivada. Se lee con hex() porque D1 devuelve los BLOB como una lista de números: no sirve como cuerpo
+ * de la respuesta (la imagen sale vacía) y gasta muchísima más CPU de la que permite el plan gratuito.
+ */
+export async function teselaRadar(env: Env, t: number, z: number, x: number, y: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  const fila = await env.DB.prepare("SELECT hex(png) AS png FROM radar_teselas WHERE t = ? AND z = ? AND x = ? AND y = ?").bind(t, z, x, y).first<{ png: string }>();
+  return fila ? deHex(fila.png) : null;
 }

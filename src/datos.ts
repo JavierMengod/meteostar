@@ -7,32 +7,50 @@ export function usePeticion<T>(url: string | null, intervalo = 60_000) {
   const [datos, setDatos] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  /** fresco: sin la caché del navegador (tras un cambio hecho por el usuario) */
-  const cargar = useCallback(async (fresco = false) => {
-    if (!url) return;
+  /**
+   * fresco: sin la caché del navegador (tras un cambio hecho por el usuario).
+   * Devuelve si conviene reintentarlo pronto (fallo de conexión o del servidor; un 503 explicado, como el límite diario, no).
+   */
+  const cargar = useCallback(async (fresco = false): Promise<boolean> => {
+    if (!url) return false;
+    let reintentar = true;
     try {
       const r = await fetch(url, fresco ? { cache: "reload" } : undefined);
       if (!r.ok) {
+        reintentar = r.status >= 500 && r.status !== 503;
         // El servidor explica algunos errores (p. ej. el límite diario de consultas)
         const explicacion = r.status === 503 ? ((await r.json().catch(() => null)) as { error?: string } | null)?.error : null;
         throw new Error(r.status === 404 ? "no encontrado" : (explicacion ?? `HTTP ${r.status}`));
       }
       setDatos(await r.json());
       setError(null);
+      return false;
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      return reintentar;
     }
   }, [url]);
 
   useEffect(() => {
     setDatos(null);
-    cargar();
-    if (!intervalo) return;
+    // Si falla, se reintenta a los 10, 30 y 90 segundos, sin esperar al siguiente intervalo (que puede ser de media hora)
+    let reintento: ReturnType<typeof setTimeout> | undefined;
+    let activo = true;
+    const intentar = async (esperas: number[]) => {
+      clearTimeout(reintento);
+      if ((await cargar()) && activo && esperas.length) reintento = setTimeout(() => intentar(esperas.slice(1)), esperas[0] * 1000);
+    };
+    const parar = () => {
+      activo = false;
+      clearTimeout(reintento);
+    };
+    intentar([10, 30, 90]);
+    if (!intervalo) return parar;
     // Con la pestaña oculta (o la app instalada en segundo plano) no se pide nada: nadie lo está mirando
     let ultima = Date.now();
     const pedir = () => {
       ultima = Date.now();
-      cargar();
+      intentar([10, 30, 90]);
     };
     const id = setInterval(() => {
       if (!document.hidden) pedir();
@@ -43,12 +61,13 @@ export function usePeticion<T>(url: string | null, intervalo = 60_000) {
     };
     document.addEventListener("visibilitychange", alVolver);
     return () => {
+      parar();
       clearInterval(id);
       document.removeEventListener("visibilitychange", alVolver);
     };
   }, [cargar, intervalo]);
 
-  return { datos, error, recargar: () => cargar(true) };
+  return { datos, error, recargar: async () => void (await cargar(true)) };
 }
 
 /** Envía JSON a la API. Devuelve la respuesta o lanza un Error con el mensaje del servidor. */
