@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { RespuestaCuenta, RespuestaPrevision, RespuestaRed } from "../shared/tipos";
 import Cabecera from "./componentes/Cabecera";
 import Pie from "./componentes/Pie";
@@ -17,6 +18,9 @@ import { Dias, PorHoras, type OpcionLugar } from "./paginas/Prevision";
 import Red from "./paginas/Red";
 import Estaciones from "./paginas/Estaciones";
 import { Radar, Satelite } from "./paginas/Seguimiento";
+import Instalar from "./paginas/Instalar";
+
+const Terremotos = lazy(() => import("./paginas/Terremotos"));
 
 export default function App() {
   const ruta = useRuta();
@@ -64,6 +68,16 @@ export default function App() {
       break;
     case "satelite":
       pagina = red ? <Satelite red={red} /> : <Cargando />;
+      break;
+    case "terremotos":
+      pagina = (
+        <Suspense fallback={<Cargando />}>
+          <Terremotos />
+        </Suspense>
+      );
+      break;
+    case "instalar":
+      pagina = <Instalar />;
       break;
     case "rios":
       pagina = <Rios />;

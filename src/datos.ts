@@ -93,6 +93,8 @@ export interface Ruta {
     | "dias"
     | "radar"
     | "satelite"
+    | "terremotos"
+    | "instalar"
     | "rios"
     | "rio"
     | "embalses"
@@ -120,6 +122,8 @@ export function leerRuta(): Ruta {
     "/prevision/14-dias": "dias",
     "/radar": "radar",
     "/satelite": "satelite",
+    "/terremotos": "terremotos",
+    "/instalar": "instalar",
     "/estaciones": "estaciones",
     "/rios": "rios",
     "/embalses": "embalses",

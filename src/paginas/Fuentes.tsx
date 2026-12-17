@@ -72,6 +72,10 @@ export default function Fuentes() {
           Caudal diario estimado y previsión del modelo hidrológico GloFAS del servicio de emergencias de Copernicus, a través de Open-Meteo.
           Licencia CC BY 4.0. Es una estimación que se usa solo para la tendencia, no una medición.
         </Fuente>
+        <Fuente titulo="Terremotos" enlaces={[["EMSC-CSEM", "https://www.seismicportal.eu/"], ["IGN", "https://www.ign.es/web/ign/portal/ultimos-terremotos"], ["GeoNames", "https://www.geonames.org/"]]}>
+          Catálogo en tiempo real del EMSC-CSEM, con las localizaciones de la Red Sísmica Nacional del Instituto Geográfico Nacional y de otras redes.
+          Nombres de los pueblos, de GeoNames. Licencia CC BY 4.0 en ambos casos.
+        </Fuente>
         <Fuente titulo="Mapas" enlaces={[["© OpenStreetMap", "https://www.openstreetmap.org/copyright"]]}>
           Cartografía de los colaboradores de OpenStreetMap, con licencia ODbL.
         </Fuente>

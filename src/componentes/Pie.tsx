@@ -40,6 +40,7 @@ export default function Pie({ red, usuario }: { red: RespuestaRed | null; usuari
             <h3>Seguimiento</h3>
             <a href="/radar">Radar</a>
             <a href="/satelite">Satélite</a>
+            <a href="/terremotos">Terremotos</a>
           </div>
           <div>
             <h3>Hidrología</h3>
@@ -50,6 +51,7 @@ export default function Pie({ red, usuario }: { red: RespuestaRed | null; usuari
             <h3>Meteostar</h3>
             {usuario ? <a href="/cuenta">Mi cuenta</a> : <a href="/entrar">Entrar</a>}
             {usuario && <a href="/cuenta/estacion/nueva">Añadir una estación</a>}
+            <a href="/instalar">Instalar en el móvil</a>
             <a href="/fuentes">Fuentes de datos</a>
           </div>
         </nav>

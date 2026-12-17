@@ -284,6 +284,30 @@ export interface RespuestaPrevision {
   dias: PrevisionDia[];
 }
 
+export interface Terremoto {
+  id: string;
+  t: number;
+  lat: number;
+  lon: number;
+  mag: number;
+  /** Profundidad (km) */
+  prof: number | null;
+  /** «A 6 km al este de Cella» */
+  lugar: string;
+  /** Distancia al centro de la red (km) */
+  km: number;
+}
+
+export interface RespuestaTerremotos {
+  /** Cuándo se consultó la fuente */
+  generado: number;
+  centro: { nombre: string; lat: number; lon: number };
+  /** [[sur, oeste], [norte, este]] */
+  zona: [[number, number], [number, number]];
+  /** Del más reciente al más antiguo */
+  lista: Terremoto[];
+}
+
 export interface RespuestaRadar {
   /** Imágenes del radar (RainViewer), de la más antigua a la más reciente: instante y plantilla de teselas con {z}/{x}/{y} */
   imagenes: { t: number; url: string }[];

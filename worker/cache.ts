@@ -44,3 +44,39 @@ export async function enCacheD1<T>(db: D1Database, clave: string, segundos: numb
 export async function limpiarCache(db: D1Database) {
   await db.prepare("DELETE FROM cache WHERE caduca < unixepoch()").run();
 }
+
+/**
+ * Guardado en la base de datos con respaldo, para servicios de fuera que pueden fallar: vale «vigencia» segundos y, si
+ * después no se puede renovar, se sirve lo último bueno hasta «respaldo» segundos. Devuelve también de cuándo es.
+ */
+export async function conRespaldo<T>(
+  db: D1Database,
+  clave: string,
+  vigencia: number,
+  respaldo: number,
+  calcular: () => Promise<T>,
+  ctx: { waitUntil(p: Promise<unknown>): void },
+): Promise<{ t: number; datos: T }> {
+  const ahora = Math.floor(Date.now() / 1000);
+  const valor = await db
+    .prepare("SELECT valor FROM cache WHERE clave = ? AND caduca > unixepoch()")
+    .bind(clave)
+    .first<string>("valor");
+  const guardado = valor ? (JSON.parse(valor) as { t: number; datos: T }) : null;
+  if (guardado && ahora - guardado.t < vigencia) return guardado;
+  try {
+    const nuevo = { t: ahora, datos: await calcular() };
+    ctx.waitUntil(
+      db
+        .prepare("INSERT INTO cache (clave, valor, caduca) VALUES (?, ?, ?) ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, caduca = excluded.caduca")
+        .bind(clave, JSON.stringify(nuevo), ahora + respaldo)
+        .run()
+        .catch((e: unknown) => console.error(`guardar ${clave}: ${e}`)),
+    );
+    return nuevo;
+  } catch (e) {
+    if (!guardado) throw e;
+    console.warn(`${clave}: ${e}; se sirve lo guardado`);
+    return guardado;
+  }
+}

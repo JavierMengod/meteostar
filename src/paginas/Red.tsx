@@ -12,6 +12,7 @@ import { enDirecto as estaEnDirecto } from "../estaciones";
 import { capital, diaSemana, fechaCorta, hora, n } from "../formato";
 import { useSeguidos } from "../seguidos";
 import { descripcion, textoDia } from "../prevision";
+import { InvitacionInstalar } from "./Instalar";
 
 const Mapa = lazy(() => import("../componentes/Mapa"));
 
@@ -147,6 +148,7 @@ export default function Red({ red, prevision }: { red: RespuestaRed | null; prev
           enlaces={[
             ["/radar", "Radar"],
             ["/satelite", "Satélite"],
+            ["/terremotos", "Terremotos"],
           ]}
         />
         <Acceso
@@ -160,6 +162,7 @@ export default function Red({ red, prevision }: { red: RespuestaRed | null; prev
           ]}
         />
       </div>
+      <InvitacionInstalar />
     </>
   );
 }

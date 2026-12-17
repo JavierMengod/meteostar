@@ -4421,3 +4421,268 @@ h3 {
   padding: 5px 12px;
   font-size: 0.85rem;
 }
+
+/* ===== Terremotos ===== */
+.filtros-terremotos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.resumen-terremotos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.resumen-terremotos b {
+  display: block;
+  font-family: var(--f-titulo);
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+.resumen-terremotos small {
+  color: var(--texto-suave);
+}
+.mapa-terremotos {
+  height: min(520px, 70vh);
+}
+.leyenda-terremotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+.leyenda-terremotos i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.lista-terremotos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lista-terremotos li + li {
+  border-top: 1px solid var(--borde);
+}
+.lista-terremotos button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lista-terremotos button:hover {
+  background: var(--superficie-2);
+}
+.lista-terremotos small {
+  display: block;
+  color: var(--texto-suave);
+}
+.magnitud {
+  flex: none;
+  width: 52px;
+  padding: 6px 0;
+  text-align: center;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  border: 1px solid var(--borde);
+  border-left: 5px solid #7d8a99;
+}
+.magnitud.media {
+  border-left-color: #e08a1e;
+}
+.magnitud.fuerte {
+  border-left-color: #d4502c;
+}
+@media (max-width: 760px) {
+  .resumen-terremotos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== Instalar en el móvil: letra y botones grandes ===== */
+.pagina-instalar {
+  max-width: 720px;
+  margin: 0 auto;
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+.pagina-instalar h2 {
+  font-size: 1.6rem;
+  margin: 28px 0 12px;
+}
+.ventajas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+  font-weight: 600;
+}
+.ventajas li::before {
+  content: "✓ ";
+  color: var(--acento-texto);
+}
+.ya-instalada {
+  border-left: 5px solid var(--acento);
+}
+.direccion {
+  overflow-wrap: anywhere;
+}
+.elige-movil {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.elige-movil button {
+  padding: 16px 12px;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+.elige-movil button b,
+.elige-movil button small {
+  display: block;
+}
+.elige-movil button small {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.elige-movil button[aria-pressed="true"] {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: #fff;
+}
+.pasos {
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.pasos li {
+  display: flex;
+  gap: 16px;
+}
+.pasos li > div {
+  min-width: 0;
+}
+.pasos p:first-child {
+  margin-top: 4px;
+}
+.paso-numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--acento);
+  color: #fff;
+  font-family: var(--f-titulo);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.paso-ayuda {
+  font-size: 1.1rem;
+  color: var(--texto-suave);
+}
+.busca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 8px 6px 0;
+  padding: 8px 14px;
+  border: 2px solid var(--borde);
+  border-radius: 10px;
+  background: var(--superficie-2);
+  vertical-align: middle;
+}
+.busca svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.busca svg.relleno {
+  fill: currentColor;
+  stroke: none;
+}
+.paso-ayuda .busca {
+  margin: 0 4px;
+  padding: 0 6px;
+}
+.icono-app {
+  display: inline-grid;
+  justify-items: center;
+  gap: 4px;
+}
+.icono-app .logo {
+  width: 72px;
+  height: 72px;
+}
+.boton-grande {
+  width: 100%;
+  min-height: 64px;
+  margin: 8px 0;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--acento);
+  color: #fff;
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.instalar-directo {
+  margin-top: 16px;
+}
+.ayuda-extra {
+  margin-top: 16px;
+}
+.ayuda-extra h2 {
+  margin-top: 4px;
+}
+.ayuda-extra summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.invitacion-instalar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.invitacion-instalar .logo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.invitacion-instalar b {
+  font-size: 1.15rem;
+}
+.invitacion-instalar small {
+  display: block;
+  font-size: 1rem;
+  color: var(--texto-suave);
+}

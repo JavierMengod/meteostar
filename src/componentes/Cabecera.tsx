@@ -97,6 +97,7 @@ export default function Cabecera({ ruta, principal }: { ruta: Ruta; principal: E
       enlaces: [
         { href: "/radar", nombre: "Radar", detalle: "Precipitación en tiempo real", activo: (r) => r.pagina === "radar" },
         { href: "/satelite", nombre: "Satélite", detalle: "Nubes vistas desde el espacio", activo: (r) => r.pagina === "satelite" },
+        { href: "/terremotos", nombre: "Terremotos", detalle: "En Aragón y alrededores", activo: (r) => r.pagina === "terremotos" },
       ],
     },
     {
