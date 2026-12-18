@@ -414,6 +414,12 @@ export function TablaEstacionesAnio({ meses, hoy }: { meses: ResumenMes[]; hoy: 
   for (let hasta = todas[0]; hasta >= todas[todas.length - 1]; hasta -= ANIOS_POR_PERIODO) {
     periodos.push({ desde: Math.max(hasta - ANIOS_POR_PERIODO + 1, todas[todas.length - 1]), hasta });
   }
+  // Si al final sobran 1 o 2 años sueltos, van con el periodo anterior (que queda de 6 o 7)
+  const ultimo = periodos[periodos.length - 1];
+  if (periodos.length > 1 && ultimo.hasta - ultimo.desde < 2) {
+    periodos.pop();
+    periodos[periodos.length - 1].desde = ultimo.desde;
+  }
   const actual = periodos[Math.min(periodo, periodos.length - 1)];
   const filas = todas.filter((a) => a >= actual.desde && a <= actual.hasta);
   const visibles = lista.filter((e) => filas.includes(filaDe(e)));
