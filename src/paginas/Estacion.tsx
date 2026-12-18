@@ -25,6 +25,7 @@ import {
   prepararDias,
   TablaMeses,
   TablaHistoricoMeses,
+  TablaEstacionesAnio,
   mesesComoDias,
 } from "../componentes/GraficasDiarias";
 import { faseDelDia } from "../componentes/Paisaje";
@@ -585,6 +586,11 @@ export default function Estacion({ slug, prevision }: Props) {
               <TablaMeses meses={meses} />
               <CabeceraSeccion titulo="Histórico por mes" nota="El récord de cada mes entre todos los años, y el año en que se dio" />
               <TablaHistoricoMeses meses={meses} />
+              <CabeceraSeccion
+                titulo="Estaciones del año"
+                nota="Meteorológicas: invierno de diciembre a febrero, primavera de marzo a mayo, verano de junio a agosto y otoño de septiembre a noviembre"
+              />
+              <TablaEstacionesAnio meses={meses} hoy={hoyFecha} />
             </>
           )}
         </>

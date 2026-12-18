@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { TIPOS_ESTACION, estacionesDelAnio } from "../../shared/estaciones-anio";
 import type { ResumenDiario, ResumenMes } from "../../shared/tipos";
 import { capital, fechaCompleta, n, nombreMes } from "../formato";
 
@@ -372,5 +373,100 @@ export function TablaMeses({ meses: todos }: { meses: ResumenMes[] }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+// ----- Estaciones del año (meteorológicas) -----
+
+/** Diferencia con lo habitual: «+1,2°» / «−0,8°» */
+function diferencia(v: number | null) {
+  if (v === null) return "—";
+  return `${v > 0 ? "+" : v < 0 ? "−" : "±"}${n(Math.abs(v))}°`;
+}
+
+/**
+ * Estaciones meteorológicas (invierno dic–feb, primavera mar–may, verano jun–ago, otoño sep–nov): la temperatura media
+ * habitual de cada una y la tabla de todas, con la diferencia frente a las demás del mismo tipo. Sale del resumen
+ * mensual, sin pedir nada más al servidor.
+ */
+export function TablaEstacionesAnio({ meses, hoy }: { meses: ResumenMes[]; hoy: string }) {
+  const { lista, habituales } = estacionesDelAnio(meses, hoy);
+  if (!lista.length) return null;
+  return (
+    <>
+      <div className="estaciones-habituales">
+        {TIPOS_ESTACION.map(({ tipo, nombre, meses: cuando }) => {
+          const h = habituales.find((x) => x.tipo === tipo)!;
+          const ultima = lista.find((e) => e.tipo === tipo && e.estado !== "incompleta");
+          return (
+            <div key={tipo} className={`tarjeta estacion-habitual estacion-${tipo}`}>
+              <h4>
+                {nombre} <small className="suave">{cuando}</small>
+              </h4>
+              <b className="cifra">{h.media !== null ? `${n(h.media)}°` : "—"}</b>
+              <small className="suave">
+                {h.anios === 0 ? "media: aún sin ninguna completa" : `media de ${h.anios} ${h.anios === 1 ? "año" : "años"}`}
+              </small>
+              {ultima && ultima.media !== null && (
+                <p>
+                  {ultima.nombre}
+                  {ultima.estado === "en curso" ? " (en curso)" : ""}: <b>{n(ultima.media)}°</b>
+                  {ultima.anomalia !== null && (
+                    <span className={ultima.anomalia > 0 ? "calor" : ultima.anomalia < 0 ? "frio" : ""}> {diferencia(ultima.anomalia)}</span>
+                  )}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="tarjeta tabla-meses tabla-estaciones">
+        <table>
+          <thead>
+            <tr>
+              <th>Estación</th>
+              <th title="Temperatura media de la estación">Media</th>
+              <th title="Diferencia con la media de las demás estaciones completas del mismo tipo">Frente a lo habitual</th>
+              <th title="Media de las máximas de cada día">Media máx.</th>
+              <th title="Media de las mínimas de cada día">Media mín.</th>
+              <th title="Temperatura más alta">Máxima</th>
+              <th title="Temperatura más baja">Mínima</th>
+              <th>Lluvia</th>
+              <th title="Días con mínima bajo 0 °C">Heladas</th>
+              <th title="Días con máxima de 30 °C o más">Días ≥ 30°</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lista.map((e) => (
+              <tr key={e.nombre} className={e.estado === "incompleta" ? "estacion-incompleta" : undefined}>
+                <th>
+                  {e.nombre}
+                  {e.record === "calida" && <span className="etiqueta-estacion calor"> la más cálida</span>}
+                  {e.record === "fria" && <span className="etiqueta-estacion frio"> la más fría</span>}
+                  {e.estado !== "completa" && (
+                    <small className="suave">
+                      {" "}
+                      · {e.estado === "en curso" ? "en curso, " : "faltan datos, "}
+                      {e.dias} de {e.diasTotales} d
+                    </small>
+                  )}
+                </th>
+                <td>
+                  <b>{n(e.media)}°</b>
+                </td>
+                <td className={e.anomalia === null ? "suave" : e.anomalia > 0 ? "calor" : e.anomalia < 0 ? "frio" : ""}>{diferencia(e.anomalia)}</td>
+                <td className="calor">{n(e.mediaMax)}°</td>
+                <td className="frio">{n(e.mediaMin)}°</td>
+                <td className="calor">{n(e.tmax)}°</td>
+                <td className="frio">{n(e.tmin)}°</td>
+                <td className="lluvia">{n(e.lluvia)} mm</td>
+                <td>{e.heladas}</td>
+                <td>{e.calor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
