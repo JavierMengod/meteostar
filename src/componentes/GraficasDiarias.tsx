@@ -384,8 +384,10 @@ function diferencia(v: number | null) {
   return `${v > 0 ? "+" : v < 0 ? "−" : "±"}${n(Math.abs(v))}°`;
 }
 
-/** Fila de la cuadrícula: el año de la primavera, el verano y el otoño (el invierno 2025-26 va en la de 2026) */
-const filaDe = (e: EstacionAnio) => (e.tipo === "invierno" ? e.anio + 1 : e.anio);
+/** Fila de la cuadrícula: el año en que empieza (el invierno 2026-27, al final de la fila de 2026, tras el otoño) */
+const filaDe = (e: EstacionAnio) => e.anio;
+/** Columnas en el orden del año: primavera, verano, otoño e invierno (que empieza en diciembre) */
+const COLUMNAS_ESTACION = [...TIPOS_ESTACION.slice(1), TIPOS_ESTACION[0]];
 
 /** Color de fondo según la diferencia con lo habitual (tope a ±2,5°) */
 function tinte(a: number | null) {
@@ -413,7 +415,7 @@ export function TablaEstacionesAnio({ meses, hoy }: { meses: ResumenMes[]; hoy: 
       <div className="ea-rejilla" role="grid" aria-label="Temperatura media de cada estación del año">
         <div className="ea-cabecera" role="row">
           <span role="columnheader" />
-          {TIPOS_ESTACION.map((t) => (
+          {COLUMNAS_ESTACION.map((t) => (
             <span key={t.tipo} role="columnheader" className={`ea-tipo estacion-${t.tipo}`}>
               {t.nombre}
             </span>
@@ -424,7 +426,7 @@ export function TablaEstacionesAnio({ meses, hoy }: { meses: ResumenMes[]; hoy: 
             <span role="rowheader" className="ea-anio">
               {anio}
             </span>
-            {TIPOS_ESTACION.map(({ tipo }) => {
+            {COLUMNAS_ESTACION.map(({ tipo }) => {
               const e = lista.find((x) => x.tipo === tipo && filaDe(x) === anio);
               if (!e) return <span key={tipo} role="gridcell" className="ea-vacia" />;
               const marca = e.estado === "en curso" ? "en curso" : e.estado === "incompleta" ? "incompleta" : null;
@@ -451,7 +453,7 @@ export function TablaEstacionesAnio({ meses, hoy }: { meses: ResumenMes[]; hoy: 
           <span role="rowheader" className="ea-anio" title="Media de las estaciones completas">
             Habitual
           </span>
-          {habituales.map((h) => (
+          {COLUMNAS_ESTACION.map(({ tipo }) => habituales.find((x) => x.tipo === tipo)!).map((h) => (
             <span key={h.tipo} role="gridcell" className="ea-celda-fija">
               <b>{h.media !== null ? `${n(h.media)}°` : "—"}</b>
               <small className="suave">{h.anios ? `${h.anios} ${h.anios === 1 ? "año" : "años"}` : "sin datos"}</small>
