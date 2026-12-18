@@ -307,7 +307,7 @@ function SelectorTema() {
     <section className="tarjeta selector-tema">
       <div>
         <h3>Tema de la web</h3>
-        <p className="suave pequeno">Se guarda en tu cuenta: lo verás igual en el móvil, el ordenador o la tableta.</p>
+        <p className="suave pequeno">Se guarda en tu cuenta: lo verás igual en el móvil, el ordenador o la tableta. Sin entrar, se puede elegir abajo del todo, en el pie de la página.</p>
       </div>
       <div className="opciones-tema" role="radiogroup" aria-label="Tema">
         {TEMAS.map((t) => (

@@ -1,7 +1,26 @@
 import type { RespuestaRed, UsuarioSesion } from "../../shared/tipos";
 import { enDirecto as enDirectoEstacion } from "../estaciones";
 import { hora } from "../formato";
+import { TEMAS, esTema } from "../../shared/temas";
+import { useTemaActual } from "../datos";
 import { Logo } from "./Cabecera";
+
+/** Selector de tema del pie: con cuenta se guarda en ella; sin cuenta, en este navegador. */
+function TemaPie({ conCuenta }: { conCuenta: boolean }) {
+  const { tema, poner } = useTemaActual();
+  return (
+    <label className="pie-tema" title={conCuenta ? "Se guarda en tu cuenta" : "Se guarda en este navegador"}>
+      Tema{" "}
+      <select value={tema} onChange={(e) => esTema(e.target.value) && poner(e.target.value).catch(() => {})}>
+        {TEMAS.map((t) => (
+          <option key={t.id} value={t.id}>
+            {t.nombre}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 export default function Pie({ red, usuario }: { red: RespuestaRed | null; usuario: UsuarioSesion | null }) {
   const enDirecto = red?.estaciones.filter((d) => enDirectoEstacion(d, red.ahora)).length ?? 0;
@@ -58,6 +77,7 @@ export default function Pie({ red, usuario }: { red: RespuestaRed | null; usuari
       </div>
       <div className="pie-base">
         <span>© {new Date().getFullYear()} Meteostar</span>
+        <TemaPie conCuenta={!!usuario} />
         <span>Hecho por Javier Mengod</span>
       </div>
     </footer>

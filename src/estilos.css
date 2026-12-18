@@ -4826,3 +4826,22 @@ h3 {
   .ea-celda b,
   .ea-celda-fija b { font-size: 0.95rem; }
 }
+
+/* Pie: selector de tema (también sin cuenta) */
+.pie-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pie-tema select {
+  font: inherit;
+  color: inherit;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+.pie-tema select option {
+  color: #1c1b2e;
+  background: #fff;
+}

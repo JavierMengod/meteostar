@@ -207,9 +207,9 @@ export function useEstadoSesion(): EstadoSesion {
 }
 
 // ===== Tema =====
-// El tema es el de la cuenta (se elige en «Mi cuenta» y vale en cualquier dispositivo).
-// Sin sesión, «auto»: el del dispositivo. El último tema se recuerda en el navegador solo para
-// pintarlo desde el primer instante (ver index.html) mientras se comprueba la sesión.
+// Con sesión, el tema es el de la cuenta (vale en cualquier dispositivo). Sin sesión, el elegido en este
+// navegador (se guarda en localStorage). El último tema se recuerda también para pintarlo desde el primer
+// instante (ver index.html) mientras se comprueba la sesión.
 
 export type { Tema };
 
@@ -244,15 +244,19 @@ export function useTema(sesion: { usuario: UsuarioSesion | null; cargada: boolea
       return "auto";
     }
   });
-  // En cuanto se sabe si hay sesión: el tema de la cuenta, o el del dispositivo si no hay
+  // En cuanto se sabe si hay sesión: el tema de la cuenta; sin sesión se queda el de este navegador
+  const conSesion = !!sesion.usuario;
   const temaCuenta = sesion.usuario?.tema;
   useEffect(() => {
-    if (sesion.cargada) setTema(temaCuenta && esTema(temaCuenta) ? temaCuenta : "auto");
+    if (sesion.cargada && temaCuenta && esTema(temaCuenta)) setTema(temaCuenta);
   }, [sesion.cargada, temaCuenta]);
   useEffect(() => aplicarTema(tema), [tema]);
-  const poner = useCallback(async (t: Tema) => {
-    await enviar("/api/cuenta/tema", "PUT", { tema: t });
-    setTema(t);
-  }, []);
+  const poner = useCallback(
+    async (t: Tema) => {
+      if (conSesion) await enviar("/api/cuenta/tema", "PUT", { tema: t });
+      setTema(t);
+    },
+    [conSesion],
+  );
   return { tema, poner };
 }

@@ -1,4 +1,5 @@
-// Temas de la web. Cada usuario elige el suyo en «Mi cuenta»; sin sesión se usa «auto» (el del dispositivo).
+// Temas de la web. Con cuenta se elige en «Mi cuenta» (o en el pie) y se guarda en ella; sin cuenta, en el pie y se
+// guarda en el navegador. Por defecto, «auto» (el del dispositivo).
 // Los colores de cada tema están en src/estilos.css (:root[data-theme="…"]).
 
 export const IDS_TEMA = ["auto", "claro", "oscuro", "arena", "mudejar", "noche", "bosque", "contraste"] as const;
