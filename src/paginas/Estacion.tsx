@@ -588,7 +588,7 @@ export default function Estacion({ slug, prevision }: Props) {
               <TablaHistoricoMeses meses={meses} />
               <CabeceraSeccion
                 titulo="Estaciones del año"
-                nota="Meteorológicas: invierno de diciembre a febrero, primavera de marzo a mayo, verano de junio a agosto y otoño de septiembre a noviembre"
+                nota="Meteorológicas: invierno dic–feb, primavera mar–may, verano jun–ago, otoño sep–nov"
               />
               <TablaEstacionesAnio meses={meses} hoy={hoyFecha} />
             </>

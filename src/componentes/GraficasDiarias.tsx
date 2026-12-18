@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { TIPOS_ESTACION, estacionesDelAnio } from "../../shared/estaciones-anio";
+import { TIPOS_ESTACION, estacionesDelAnio, type EstacionAnio } from "../../shared/estaciones-anio";
 import type { ResumenDiario, ResumenMes } from "../../shared/tipos";
 import { capital, fechaCompleta, n, nombreMes } from "../formato";
 
@@ -380,93 +380,126 @@ export function TablaMeses({ meses: todos }: { meses: ResumenMes[] }) {
 
 /** Diferencia con lo habitual: «+1,2°» / «−0,8°» */
 function diferencia(v: number | null) {
-  if (v === null) return "—";
+  if (v === null) return "";
   return `${v > 0 ? "+" : v < 0 ? "−" : "±"}${n(Math.abs(v))}°`;
 }
 
+/** Fila de la cuadrícula: el año de la primavera, el verano y el otoño (el invierno 2025-26 va en la de 2026) */
+const filaDe = (e: EstacionAnio) => (e.tipo === "invierno" ? e.anio + 1 : e.anio);
+
+/** Color de fondo según la diferencia con lo habitual (tope a ±2,5°) */
+function tinte(a: number | null) {
+  if (a === null || a === 0) return undefined;
+  const f = Math.min(Math.abs(a) / 2.5, 1);
+  return `color-mix(in srgb, var(${a > 0 ? "--calor" : "--frio"}) ${Math.round(6 + f * 22)}%, transparent)`;
+}
+
 /**
- * Estaciones meteorológicas (invierno dic–feb, primavera mar–may, verano jun–ago, otoño sep–nov): la temperatura media
- * habitual de cada una y la tabla de todas, con la diferencia frente a las demás del mismo tipo. Sale del resumen
- * mensual, sin pedir nada más al servidor.
+ * Estaciones meteorológicas (invierno dic–feb, primavera mar–may, verano jun–ago, otoño sep–nov) en una cuadrícula:
+ * una fila por año y una columna por estación, para comparar el mismo verano entre años de un vistazo. Cada casilla,
+ * la temperatura media y la diferencia con lo habitual; al pulsarla, todos sus datos. Sale del resumen mensual.
  */
 export function TablaEstacionesAnio({ meses, hoy }: { meses: ResumenMes[]; hoy: string }) {
   const { lista, habituales } = estacionesDelAnio(meses, hoy);
+  const [elegida, setElegida] = useState<string | null>(null);
   if (!lista.length) return null;
+  const filas = [...new Set(lista.map(filaDe))].sort((a, b) => b - a);
+  const sel = lista.find((e) => e.nombre === elegida) ?? lista.find((e) => e.estado !== "incompleta") ?? lista[0];
+  const habitualSel = habituales.find((h) => h.tipo === sel.tipo)!;
+  const nombreTipo = TIPOS_ESTACION.find((t) => t.tipo === sel.tipo)!.nombre.toLowerCase();
+
   return (
-    <>
-      <div className="estaciones-habituales">
-        {TIPOS_ESTACION.map(({ tipo, nombre, meses: cuando }) => {
-          const h = habituales.find((x) => x.tipo === tipo)!;
-          const ultima = lista.find((e) => e.tipo === tipo && e.estado !== "incompleta");
-          return (
-            <div key={tipo} className={`tarjeta estacion-habitual estacion-${tipo}`}>
-              <h4>
-                {nombre} <small className="suave">{cuando}</small>
-              </h4>
-              <b className="cifra">{h.media !== null ? `${n(h.media)}°` : "—"}</b>
-              <small className="suave">
-                {h.anios === 0 ? "media: aún sin ninguna completa" : `media de ${h.anios} ${h.anios === 1 ? "año" : "años"}`}
-              </small>
-              {ultima && ultima.media !== null && (
-                <p>
-                  {ultima.nombre}
-                  {ultima.estado === "en curso" ? " (en curso)" : ""}: <b>{n(ultima.media)}°</b>
-                  {ultima.anomalia !== null && (
-                    <span className={ultima.anomalia > 0 ? "calor" : ultima.anomalia < 0 ? "frio" : ""}> {diferencia(ultima.anomalia)}</span>
-                  )}
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <div className="tarjeta tabla-meses tabla-estaciones">
-        <table>
-          <thead>
-            <tr>
-              <th>Estación</th>
-              <th title="Temperatura media de la estación">Media</th>
-              <th title="Diferencia con la media de las demás estaciones completas del mismo tipo">Frente a lo habitual</th>
-              <th title="Media de las máximas de cada día">Media máx.</th>
-              <th title="Media de las mínimas de cada día">Media mín.</th>
-              <th title="Temperatura más alta">Máxima</th>
-              <th title="Temperatura más baja">Mínima</th>
-              <th>Lluvia</th>
-              <th title="Días con mínima bajo 0 °C">Heladas</th>
-              <th title="Días con máxima de 30 °C o más">Días ≥ 30°</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lista.map((e) => (
-              <tr key={e.nombre} className={e.estado === "incompleta" ? "estacion-incompleta" : undefined}>
-                <th>
-                  {e.nombre}
-                  {e.record === "calida" && <span className="etiqueta-estacion calor"> la más cálida</span>}
-                  {e.record === "fria" && <span className="etiqueta-estacion frio"> la más fría</span>}
-                  {e.estado !== "completa" && (
-                    <small className="suave">
-                      {" "}
-                      · {e.estado === "en curso" ? "en curso, " : "faltan datos, "}
-                      {e.dias} de {e.diasTotales} d
-                    </small>
-                  )}
-                </th>
-                <td>
+    <div className="tarjeta estaciones-anio">
+      <div className="ea-rejilla" role="grid" aria-label="Temperatura media de cada estación del año">
+        <div className="ea-cabecera" role="row">
+          <span role="columnheader" />
+          {TIPOS_ESTACION.map((t) => (
+            <span key={t.tipo} role="columnheader" className={`ea-tipo estacion-${t.tipo}`}>
+              {t.nombre}
+            </span>
+          ))}
+        </div>
+        {filas.map((anio) => (
+          <div key={anio} className="ea-fila" role="row">
+            <span role="rowheader" className="ea-anio">
+              {anio}
+            </span>
+            {TIPOS_ESTACION.map(({ tipo }) => {
+              const e = lista.find((x) => x.tipo === tipo && filaDe(x) === anio);
+              if (!e) return <span key={tipo} role="gridcell" className="ea-vacia" />;
+              const marca = e.estado === "en curso" ? "en curso" : e.estado === "incompleta" ? "incompleta" : null;
+              return (
+                <button
+                  key={tipo}
+                  role="gridcell"
+                  type="button"
+                  className={`ea-celda${e === sel ? " ea-elegida" : ""}${e.estado === "incompleta" ? " ea-incompleta" : ""}`}
+                  style={{ background: e.estado === "incompleta" ? undefined : tinte(e.anomalia) }}
+                  aria-pressed={e === sel}
+                  aria-label={`${e.nombre}: media ${n(e.media)} grados${e.anomalia !== null ? `, ${diferencia(e.anomalia)} frente a lo habitual` : ""}${marca ? `, ${marca}` : ""}`}
+                  onClick={() => setElegida(e.nombre)}
+                >
                   <b>{n(e.media)}°</b>
-                </td>
-                <td className={e.anomalia === null ? "suave" : e.anomalia > 0 ? "calor" : e.anomalia < 0 ? "frio" : ""}>{diferencia(e.anomalia)}</td>
-                <td className="calor">{n(e.mediaMax)}°</td>
-                <td className="frio">{n(e.mediaMin)}°</td>
-                <td className="calor">{n(e.tmax)}°</td>
-                <td className="frio">{n(e.tmin)}°</td>
-                <td className="lluvia">{n(e.lluvia)} mm</td>
-                <td>{e.heladas}</td>
-                <td>{e.calor}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  {e.anomalia !== null && <small className={e.anomalia > 0 ? "calor" : e.anomalia < 0 ? "frio" : ""}>{diferencia(e.anomalia)}</small>}
+                  {marca && <i>{marca}</i>}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+        <div className="ea-fila ea-habitual" role="row">
+          <span role="rowheader" className="ea-anio" title="Media de las estaciones completas">
+            Habitual
+          </span>
+          {habituales.map((h) => (
+            <span key={h.tipo} role="gridcell" className="ea-celda-fija">
+              <b>{h.media !== null ? `${n(h.media)}°` : "—"}</b>
+              <small className="suave">{h.anios ? `${h.anios} ${h.anios === 1 ? "año" : "años"}` : "sin datos"}</small>
+            </span>
+          ))}
+        </div>
       </div>
-    </>
+
+      <section className="ea-detalle" aria-live="polite">
+        <h4>
+          {sel.nombre}
+          {sel.estado !== "completa" && (
+            <small className="suave">
+              {" "}
+              · {sel.estado === "en curso" ? "en curso" : "faltan datos"}: {sel.dias} de {sel.diasTotales} días
+            </small>
+          )}
+        </h4>
+        <p className="ea-resumen">
+          Media de <b>{n(sel.media)} °C</b>
+          {sel.anomalia !== null ? (
+            <>
+              ,{" "}
+              <span className={sel.anomalia > 0 ? "calor" : sel.anomalia < 0 ? "frio" : ""}>
+                {sel.anomalia === 0 ? "igual que" : `${n(Math.abs(sel.anomalia))}° ${sel.anomalia > 0 ? "más cálido que" : "más frío que"}`}
+              </span>{" "}
+              lo habitual ({n(habitualSel.media)} °C)
+            </>
+          ) : sel.estado === "incompleta" ? (
+            ". Le faltan días, así que no se compara."
+          ) : (
+            `. Aún no hay otro ${nombreTipo} completo con el que compararlo.`
+          )}
+        </p>
+        <dl className="ea-datos">
+          <div><dt>Media de máximas</dt><dd className="calor">{n(sel.mediaMax)}°</dd></div>
+          <div><dt>Media de mínimas</dt><dd className="frio">{n(sel.mediaMin)}°</dd></div>
+          <div><dt>Máxima</dt><dd className="calor">{n(sel.tmax)}°</dd></div>
+          <div><dt>Mínima</dt><dd className="frio">{n(sel.tmin)}°</dd></div>
+          <div><dt>Lluvia</dt><dd className="lluvia">{n(sel.lluvia)} mm</dd></div>
+          <div><dt>Heladas</dt><dd>{sel.heladas} días</dd></div>
+          <div><dt>Días de 30° o más</dt><dd>{sel.calor}</dd></div>
+        </dl>
+      </section>
+      <p className="ea-nota suave">
+        Pulsa una casilla para ver sus datos. «Habitual» es la media de las estaciones completas que tiene la estación; con pocos
+        años de datos, es solo orientativa.
+      </p>
+    </div>
   );
 }

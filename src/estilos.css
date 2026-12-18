@@ -4728,50 +4728,97 @@ h3 {
   }
 }
 
-/* Estación: estaciones del año (meteorológicas) */
-.estaciones-habituales {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
-}
-@media (max-width: 760px) {
-  .estaciones-habituales {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.estacion-habitual {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  border-top: 3px solid var(--estacion-color);
-}
+/* Estación: estaciones del año (meteorológicas), cuadrícula año × estación */
 .estacion-invierno { --estacion-color: var(--frio); }
 .estacion-primavera { --estacion-color: #5e9e4b; }
 .estacion-verano { --estacion-color: var(--calor); }
 .estacion-otono { --estacion-color: #c27a2c; }
-.estacion-habitual h4 {
-  margin: 0 0 4px;
-  font-size: 0.95rem;
-}
-.estacion-habitual h4 small {
-  display: block;
-  font-weight: 400;
-  font-size: 0.75rem;
-}
-.estacion-habitual .cifra {
-  font-size: 1.9rem;
-  line-height: 1.1;
+.ea-rejilla {
+  display: grid;
+  gap: 6px;
   font-variant-numeric: tabular-nums;
 }
-.estacion-habitual p {
-  margin: 8px 0 0;
-  font-size: 0.85rem;
+.ea-cabecera,
+.ea-fila {
+  display: grid;
+  grid-template-columns: 4.2rem repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
 }
-.tabla-estaciones .estacion-incompleta {
-  opacity: 0.6;
-}
-.etiqueta-estacion {
-  font-size: 0.75rem;
+.ea-tipo {
+  font-size: 0.78rem;
   font-weight: 600;
+  text-align: center;
+  padding-bottom: 4px;
+  border-bottom: 3px solid var(--estacion-color);
+}
+.ea-anio {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.ea-celda,
+.ea-celda-fija,
+.ea-vacia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 58px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+}
+.ea-celda {
+  border: 1px solid var(--borde);
+  background: var(--superficie-2);
+  cursor: pointer;
+}
+.ea-celda:hover { border-color: var(--texto-suave); }
+.ea-celda:focus-visible { outline: 2px solid var(--acento, currentColor); outline-offset: 2px; }
+.ea-celda b,
+.ea-celda-fija b { font-size: 1.05rem; }
+.ea-celda small,
+.ea-celda-fija small { font-size: 0.74rem; }
+.ea-celda i {
+  font-style: normal;
+  font-size: 0.66rem;
+  color: var(--texto-suave);
+}
+.ea-elegida {
+  border: 2px solid var(--texto);
+  padding: 5px 3px;
+}
+.ea-incompleta { opacity: 0.55; border-style: dashed; }
+.ea-habitual {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--borde);
+}
+.ea-detalle {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borde);
+}
+.ea-detalle h4 { margin: 0 0 4px; font-size: 1rem; }
+.ea-detalle h4 small { font-weight: 400; font-size: 0.8rem; }
+.ea-resumen { margin: 0 0 10px; }
+.ea-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+.ea-datos dt { font-size: 0.75rem; color: var(--texto-suave); }
+.ea-datos dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ea-nota { margin: 14px 0 0; font-size: 0.78rem; }
+@media (max-width: 480px) {
+  .ea-cabecera,
+  .ea-fila { grid-template-columns: 3rem repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .ea-tipo { font-size: 0.7rem; }
+  .ea-celda b,
+  .ea-celda-fija b { font-size: 0.95rem; }
 }
