@@ -4686,3 +4686,44 @@ h3 {
   font-size: 1rem;
   color: var(--texto-suave);
 }
+.listas-terremotos {
+  align-items: start;
+}
+.por-anio {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 150px;
+  margin-top: 8px;
+}
+.por-anio > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.por-anio i {
+  display: block;
+  width: 100%;
+  min-height: 1px;
+  background: var(--acento);
+  border-radius: 2px 2px 0 0;
+}
+.por-anio small,
+.por-anio span {
+  font-family: var(--f-mono);
+  font-size: 0.62rem;
+  color: var(--texto-suave);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.por-anio span {
+  height: 1.5em;
+}
+@media (max-width: 560px) {
+  .por-anio small {
+    display: none;
+  }
+}

@@ -29,7 +29,7 @@ import { obtenerPrevision } from "../prevision";
 import { detalleAforo, estadoAforos } from "../aforos";
 import { anioAforo, previsionAforo, resumenAforo } from "../historico-aforos";
 import { radar, teselaRadar } from "../radar";
-import { PERIODOS_TERREMOTOS, terremotos } from "../terremotos";
+import { PRIMER_ANIO, terremotos } from "../terremotos";
 import { CAPAS_SATELITE, imagenSatelite, PASOS, satelite, type CapaSatelite } from "../seguimiento";
 import { estadoImportacion } from "../importaciones";
 import { enCache, enCacheD1 } from "../cache";
@@ -379,11 +379,11 @@ app.get("/elevacion", async (c) => {
 });
 
 app.get("/terremotos", async (c) => {
-  const dias = Number(c.req.query("dias") ?? 30);
-  if (!(dias in PERIODOS_TERREMOTOS)) return c.json({ error: "periodo no válido" }, 400);
   try {
-    c.header("Cache-Control", "public, max-age=600");
-    return c.json(await terremotos(c.env, dias, c.executionCtx));
+    const r = await terremotos(c.env, c.executionCtx);
+    // Mientras se completa el histórico, que el navegador vuelva a preguntar pronto
+    c.header("Cache-Control", `public, max-age=${r.desde > PRIMER_ANIO ? 30 : 600}`);
+    return c.json(r);
   } catch (e) {
     console.error(`terremotos: ${e}`);
     return c.json({ error: "terremotos no disponibles" }, 502);

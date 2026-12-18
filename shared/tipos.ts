@@ -304,6 +304,8 @@ export interface RespuestaTerremotos {
   centro: { nombre: string; lat: number; lon: number };
   /** [[sur, oeste], [norte, este]] */
   zona: [[number, number], [number, number]];
+  /** Año desde el que la lista está completa */
+  desde: number;
   /** Del más reciente al más antiguo */
   lista: Terremoto[];
 }
