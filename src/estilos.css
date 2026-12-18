@@ -4733,6 +4733,10 @@ h3 {
 .estacion-primavera { --estacion-color: #5e9e4b; }
 .estacion-verano { --estacion-color: var(--calor); }
 .estacion-otono { --estacion-color: #c27a2c; }
+.ea-periodo {
+  display: flex;
+  margin-bottom: 12px;
+}
 .ea-rejilla {
   display: grid;
   gap: 6px;

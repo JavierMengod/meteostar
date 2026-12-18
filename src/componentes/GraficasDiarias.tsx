@@ -388,6 +388,8 @@ function diferencia(v: number | null) {
 const filaDe = (e: EstacionAnio) => e.anio;
 /** Columnas en el orden del año: primavera, verano, otoño e invierno (que empieza en diciembre) */
 const COLUMNAS_ESTACION = [...TIPOS_ESTACION.slice(1), TIPOS_ESTACION[0]];
+/** Años de la cuadrícula a la vez; con más, un selector de periodos */
+const ANIOS_POR_PERIODO = 5;
 
 /** Color de fondo según la diferencia con lo habitual (tope a ±2,5°) */
 function tinte(a: number | null) {
@@ -404,14 +406,42 @@ function tinte(a: number | null) {
 export function TablaEstacionesAnio({ meses, hoy }: { meses: ResumenMes[]; hoy: string }) {
   const { lista, habituales } = estacionesDelAnio(meses, hoy);
   const [elegida, setElegida] = useState<string | null>(null);
+  const [periodo, setPeriodo] = useState(0);
   if (!lista.length) return null;
-  const filas = [...new Set(lista.map(filaDe))].sort((a, b) => b - a);
-  const sel = lista.find((e) => e.nombre === elegida) ?? lista.find((e) => e.estado !== "incompleta") ?? lista[0];
+  const todas = [...new Set(lista.map(filaDe))].sort((a, b) => b - a);
+  // Como mucho 5 años a la vista: periodos de 5 contando desde el último año con datos (2022–2026, 2017–2021…)
+  const periodos: { desde: number; hasta: number }[] = [];
+  for (let hasta = todas[0]; hasta >= todas[todas.length - 1]; hasta -= ANIOS_POR_PERIODO) {
+    periodos.push({ desde: Math.max(hasta - ANIOS_POR_PERIODO + 1, todas[todas.length - 1]), hasta });
+  }
+  const actual = periodos[Math.min(periodo, periodos.length - 1)];
+  const filas = todas.filter((a) => a >= actual.desde && a <= actual.hasta);
+  const visibles = lista.filter((e) => filas.includes(filaDe(e)));
+  const sel =
+    visibles.find((e) => e.nombre === elegida) ?? visibles.find((e) => e.estado !== "incompleta") ?? visibles[0] ?? lista[0];
   const habitualSel = habituales.find((h) => h.tipo === sel.tipo)!;
   const nombreTipo = TIPOS_ESTACION.find((t) => t.tipo === sel.tipo)!.nombre.toLowerCase();
 
   return (
     <div className="tarjeta estaciones-anio">
+      {periodos.length > 1 && (
+        <label className="tabla-meses-anio ea-periodo">
+          Años{" "}
+          <select
+            value={periodo}
+            onChange={(ev) => {
+              setPeriodo(Number(ev.target.value));
+              setElegida(null);
+            }}
+          >
+            {periodos.map((p, i) => (
+              <option key={p.hasta} value={i}>
+                {p.desde === p.hasta ? p.desde : `${p.desde}–${p.hasta}`}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="ea-rejilla" role="grid" aria-label="Temperatura media de cada estación del año">
         <div className="ea-cabecera" role="row">
           <span role="columnheader" />
@@ -499,8 +529,8 @@ export function TablaEstacionesAnio({ meses, hoy }: { meses: ResumenMes[]; hoy: 
         </dl>
       </section>
       <p className="ea-nota suave">
-        Pulsa una casilla para ver sus datos. «Habitual» es la media de las estaciones completas que tiene la estación; con pocos
-        años de datos, es solo orientativa.
+        Pulsa una casilla para ver sus datos. «Habitual» es la media de todas las estaciones completas que tiene la estación,
+        de todos los años{todas.length < 10 ? "; con tan pocos años de datos, es solo orientativa" : ""}.
       </p>
     </div>
   );
