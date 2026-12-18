@@ -65,7 +65,7 @@ describe("estaciones meteorológicas", () => {
     expect(inv.lluvia).toBe(30);
     expect(inv.tmax).toBe(19);
     expect(inv.tmin).toBe(-12);
-    expect(inv.record).toBe("calida");
+    expect(inv.record).toBeNull(); // con solo dos inviernos no se marca récord
 
     expect(lista.find((e) => e.nombre === "Otoño 2025")!.estado).toBe("incompleta");
     expect(lista.find((e) => e.nombre === "Otoño 2025")!.anomalia).toBeNull();
@@ -79,9 +79,11 @@ describe("estaciones meteorológicas", () => {
     expect(ahora.anomalia).toBe(Math.round((3 - invMedia.media!) * 10) / 10);
 
     const v26 = lista.find((e) => e.nombre === "Verano 2026")!;
-    expect(v26.record).toBe("calida");
-    expect(v26.anomalia).toBeGreaterThan(0);
-    expect(lista.find((e) => e.nombre === "Verano 2025")!.record).toBe("fria");
+        expect(v26.anomalia).toBeGreaterThan(0);
+    const tres = estacionesDelAnio([...meses, mes("2024-06", 21), mes("2024-07", 23), mes("2024-08", 22)], "2026-12-18").lista;
+    expect(tres.find((e) => e.nombre === "Verano 2026")!.record).toBe("calida");
+    expect(tres.find((e) => e.nombre === "Verano 2024")!.record).toBe("fria");
+    expect(tres.find((e) => e.nombre === "Verano 2025")!.record).toBeNull();
     expect(habituales.find((h) => h.tipo === "primavera")).toEqual({ tipo: "primavera", media: null, anios: 0 });
   });
 

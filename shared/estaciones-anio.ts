@@ -35,7 +35,7 @@ export interface EstacionAnio {
   calor: number;
   /** Diferencia con la media de las demás estaciones completas del mismo tipo (null si no hay con qué comparar) */
   anomalia: number | null;
-  /** La más cálida o la más fría de su tipo (solo entre completas, y si hay al menos dos) */
+  /** La más cálida o la más fría de su tipo (solo entre completas, y si hay al menos tres) */
   record: "calida" | "fria" | null;
 }
 
@@ -148,7 +148,7 @@ export function estacionesDelAnio(meses: ResumenMes[], hoy: string): { lista: Es
       const otras = completas.filter((o) => o !== e);
       if (otras.length) e.anomalia = redondear(e.media - redondear(otras.reduce((s, o) => s + o.media!, 0) / otras.length));
     }
-    if (completas.length >= 2) {
+    if (completas.length >= 3) {
       const medias = completas.map((e) => e.media!);
       const alta = Math.max(...medias);
       const baja = Math.min(...medias);
