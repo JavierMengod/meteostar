@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Estacion } from "../../shared/tipos";
 import { enviar, navegar, useSesion, type Ruta } from "../datos";
+import BotonTema from "./BotonTema";
 import { IGLESIA } from "./iglesia";
 
 interface Enlace {
@@ -157,6 +158,7 @@ export default function Cabecera({ ruta, principal }: { ruta: Ruta; principal: E
         </nav>
 
         <div className="cabecera-acciones">
+          <BotonTema />
           {sesion.cargada &&
             (usuario ? (
               <div className="desplegable">

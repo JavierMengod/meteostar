@@ -4827,21 +4827,85 @@ h3 {
   .ea-celda-fija b { font-size: 0.95rem; }
 }
 
-/* Pie: selector de tema (también sin cuenta) */
-.pie-tema {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* Cabecera: botón y panel de tema (con o sin cuenta) */
+.boton-tema {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
 }
-.pie-tema select {
+.boton-tema svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+.boton-tema svg circle {
+  fill: #fff;
+  stroke: none;
+}
+.boton-tema:hover,
+.boton-tema[aria-expanded="true"] {
+  border-color: var(--estrella);
+}
+.panel-tema {
+  min-width: 280px;
+  padding: 12px;
+  gap: 10px;
+  z-index: 50;
+}
+.panel-tema-titulo {
+  margin: 0;
+  font-weight: 600;
+  color: var(--texto);
+}
+.panel-tema-titulo small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+.panel-tema-opciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tema-mini {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
   font: inherit;
-  color: inherit;
-  background: rgb(255 255 255 / 0.08);
-  border: 1px solid rgb(255 255 255 / 0.2);
+  font-size: 0.8rem;
+  text-align: left;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
   border-radius: 6px;
-  padding: 3px 6px;
+  cursor: pointer;
 }
-.pie-tema select option {
-  color: #1c1b2e;
-  background: #fff;
+.tema-mini .muestra-tema {
+  height: 26px;
+  margin: 0;
+}
+.tema-mini.elegida {
+  border-color: var(--estrella);
+  box-shadow: 0 0 0 1px var(--estrella);
+}
+@media (max-width: 1020px) {
+  /* En el móvil, el panel sale fijo bajo la cabecera, a lo ancho */
+  .boton-tema-caja .panel-tema {
+    position: fixed;
+    top: 64px;
+    left: 10px;
+    right: 10px;
+    min-width: 0;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.25);
+    border: 1px solid var(--borde);
+  }
 }

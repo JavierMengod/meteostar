@@ -28,3 +28,16 @@ export const TEMAS: InfoTema[] = [
 
 export const esTema = (v: unknown): v is Tema => typeof v === "string" && (IDS_TEMA as readonly string[]).includes(v);
 export const modoTema = (t: Tema) => TEMAS.find((x) => x.id === t)?.modo ?? null;
+
+/** Colores de la cabecera de cada tema: la barra del sistema en la aplicación instalada (meta theme-color). */
+export const BARRA: Record<Tema, string> = {
+  auto: "#151a3d",
+  claro: "#151a3d",
+  oscuro: "#080a18",
+  arena: "#3d2a17",
+  mudejar: "#173d2e",
+  noche: "#040812",
+  bosque: "#0b130e",
+  contraste: "#000000",
+};
+

@@ -1,5 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { esTema, modoTema, type Tema } from "../shared/temas";
+import { BARRA, esTema, modoTema, type Tema } from "../shared/temas";
+
+/** Color de la barra del sistema para un tema («auto»: según el modo del dispositivo). */
+function colorBarra(t: Tema): string {
+  if (t !== "auto") return BARRA[t];
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? BARRA.oscuro : BARRA.claro;
+}
 import type { UsuarioSesion } from "../shared/tipos";
 
 /** Pide un JSON y lo vuelve a pedir cada `intervalo` ms (0 = solo una vez). */
@@ -228,6 +234,9 @@ function aplicarTema(t: Tema) {
   else raiz.setAttribute("data-theme", t);
   if (modo === "oscuro") raiz.setAttribute("data-modo", "oscuro");
   else raiz.removeAttribute("data-modo");
+  // Barra del sistema en la aplicación instalada (y en Chrome del móvil): el color de la cabecera del tema
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", colorBarra(t));
   try {
     localStorage.setItem("tema", t);
   } catch {
@@ -251,10 +260,19 @@ export function useTema(sesion: { usuario: UsuarioSesion | null; cargada: boolea
     if (sesion.cargada && temaCuenta && esTema(temaCuenta)) setTema(temaCuenta);
   }, [sesion.cargada, temaCuenta]);
   useEffect(() => aplicarTema(tema), [tema]);
+  // Si cambia el modo del dispositivo y el tema es «auto», la barra de la aplicación sigue al dispositivo
+  useEffect(() => {
+    if (tema !== "auto" || !window.matchMedia) return;
+    const m = window.matchMedia("(prefers-color-scheme: dark)");
+    const cambio = () => aplicarTema("auto");
+    m.addEventListener?.("change", cambio);
+    return () => m.removeEventListener?.("change", cambio);
+  }, [tema]);
+  // El cambio es inmediato y queda guardado en el dispositivo; con cuenta, además se guarda en ella (sin esperar)
   const poner = useCallback(
     async (t: Tema) => {
-      if (conSesion) await enviar("/api/cuenta/tema", "PUT", { tema: t });
       setTema(t);
+      if (conSesion) await enviar("/api/cuenta/tema", "PUT", { tema: t }).catch((e) => console.error("tema", e));
     },
     [conSesion],
   );
