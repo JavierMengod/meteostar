@@ -272,6 +272,8 @@ export function useTema(sesion: { usuario: UsuarioSesion | null; cargada: boolea
   const poner = useCallback(
     async (t: Tema) => {
       setTema(t);
+      // Que el navegador no borre lo guardado si le falta espacio (en la aplicación instalada se suele conceder solo)
+      navigator.storage?.persist?.().catch(() => {});
       if (conSesion) await enviar("/api/cuenta/tema", "PUT", { tema: t }).catch((e) => console.error("tema", e));
     },
     [conSesion],
