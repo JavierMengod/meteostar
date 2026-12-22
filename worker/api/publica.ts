@@ -173,7 +173,7 @@ app.get("/estaciones/:slug/meses", async (c) => {
   c.header("Cache-Control", "public, max-age=1800");
   const id = c.get("estacion").id;
   // Cambia como mucho un poco cada día: una hora guardado en la base de datos (leerlo cuesta 1 fila)
-  return c.json(await enCacheD1(c.env.DB, `meses/${id}/${Math.floor(ahora() / 3600)}`, 3700, () => resumenMensual(c.env.DB, id)));
+  return c.json(await enCacheD1(c.env.DB, `meses2/${id}/${Math.floor(ahora() / 3600)}`, 3700, () => resumenMensual(c.env.DB, id)));
 });
 
 /** Extremos, medias y totales de un año (para elegir el año en «Extremos y récords»). */

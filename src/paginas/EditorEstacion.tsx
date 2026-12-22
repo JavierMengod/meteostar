@@ -19,6 +19,7 @@ interface Formulario {
   descripcion: string;
   equipo: string;
   meteoclimatic: string;
+  meteoclimaticWeb: string;
   fuente: string;
   config: Record<string, string>;
   publica: boolean;
@@ -37,6 +38,7 @@ const VACIO: Formulario = {
   descripcion: "",
   equipo: "",
   meteoclimatic: "",
+  meteoclimaticWeb: "",
   fuente: "directo",
   config: {},
   publica: true,
@@ -55,6 +57,7 @@ const deEstacion = (e: EstacionPropia): Formulario => ({
   descripcion: e.descripcion ?? "",
   equipo: e.equipo ?? "",
   meteoclimatic: e.meteoclimatic ?? "",
+  meteoclimaticWeb: e.meteoclimaticWeb ?? "",
   fuente: e.fuente,
   config: e.config,
   publica: e.publica,
@@ -225,6 +228,15 @@ export default function EditorEstacion({ id }: { id: string }) {
             <input value={f.meteoclimatic} maxLength={30} placeholder="ESARA44…" onChange={(e) => poner({ meteoclimatic: e.target.value })} />
           </Campo>
         </div>
+        <Campo etiqueta="Página en Meteoclimatic" ayuda="Opcional: el enlace de la estación en la web nueva de Meteoclimatic">
+          <input
+            type="url"
+            value={f.meteoclimaticWeb}
+            maxLength={200}
+            placeholder="https://alba.meteoclimatic.com/es/station/…"
+            onChange={(e) => poner({ meteoclimaticWeb: e.target.value })}
+          />
+        </Campo>
         <Campo etiqueta="Descripción del emplazamiento" ayuda="Opcional: dónde está instalada, a qué altura, alrededores…">
           <textarea rows={3} maxLength={600} value={f.descripcion} onChange={(e) => poner({ descripcion: e.target.value })} />
         </Campo>

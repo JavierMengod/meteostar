@@ -947,13 +947,19 @@ function FichaEstacion({ estacion: e }: { estacion: InfoEstacion }) {
             <dd>{e.propietario}</dd>
           </div>
         )}
-        {e.meteoclimatic && (
+        {(e.meteoclimaticWeb || e.meteoclimatic) && (
           <div>
             <dt>Meteoclimatic</dt>
             <dd>
-              <a href={`https://www.meteoclimatic.net/perfil/${e.meteoclimatic}`} target="_blank" rel="noreferrer">
-                {e.meteoclimatic} ↗
-              </a>
+              {e.meteoclimaticWeb ? (
+                <a href={e.meteoclimaticWeb} target="_blank" rel="noreferrer">
+                  {e.meteoclimaticWeb.match(/\/station\/([^/]+)/)?.[1] ?? "Ver en Meteoclimatic"} ↗
+                </a>
+              ) : (
+                <a href={`https://www.meteoclimatic.net/perfil/${e.meteoclimatic}`} target="_blank" rel="noreferrer">
+                  {e.meteoclimatic} ↗
+                </a>
+              )}
             </dd>
           </div>
         )}

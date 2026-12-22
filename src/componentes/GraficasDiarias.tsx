@@ -321,6 +321,7 @@ export function TablaMeses({ meses: todos }: { meses: ResumenMes[] }) {
   const [anio, setAnio] = useState(anios[0] ?? "");
   const meses = todos.filter((m) => m.mes.startsWith(anio)).reverse();
   const conRayos = meses.some((m) => m.rayos !== null);
+  const conPresion = meses.some((m) => m.presionMaxAbs != null || m.presionMinAbs != null);
   return (
     <div className="tarjeta tabla-meses">
       {anios.length > 1 && (
@@ -345,6 +346,8 @@ export function TablaMeses({ meses: todos }: { meses: ResumenMes[] }) {
             <th>Lluvia</th>
             <th title="Días con 0,2 mm o más">Días de lluvia</th>
             <th>Racha máx.</th>
+            {conPresion && <th title="Presión más alta del mes (reducida al nivel del mar)">Presión máx.</th>}
+            {conPresion && <th title="Presión más baja del mes (reducida al nivel del mar)">Presión mín.</th>}
             <th title="Días con mínima bajo 0 °C">Heladas</th>
             <th title="Días con máxima de 30 °C o más">Días ≥ 30°</th>
             {conRayos && <th>Rayos</th>}
@@ -365,6 +368,8 @@ export function TablaMeses({ meses: todos }: { meses: ResumenMes[] }) {
               <td className="lluvia">{n(m.lluvia)} mm</td>
               <td>{m.diasLluvia}</td>
               <td>{n(m.racha, 0)} km/h</td>
+              {conPresion && <td>{m.presionMaxAbs != null ? `${n(m.presionMaxAbs)} hPa` : "—"}</td>}
+              {conPresion && <td>{m.presionMinAbs != null ? `${n(m.presionMinAbs)} hPa` : "—"}</td>}
               <td>{m.heladas}</td>
               <td>{m.calor}</td>
               {conRayos && <td>{m.rayos ?? "—"}</td>}

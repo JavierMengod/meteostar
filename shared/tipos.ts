@@ -71,6 +71,8 @@ export interface Estacion {
   descripcion: string | null;
   equipo: string | null;
   meteoclimatic: string | null;
+  /** Página de la estación en la web nueva de Meteoclimatic (alba.meteoclimatic.com) */
+  meteoclimaticWeb: string | null;
   fuente: string;
   /** Nombre del usuario al que pertenece (las particulares) */
   propietario: string | null;
@@ -228,6 +230,9 @@ export interface ResumenMes {
   /** Medias de las máximas y mínimas diarias de presión y humedad */
   presionMax: number | null;
   presionMin: number | null;
+  /** Presión más alta y más baja del mes (hPa); puede faltar en las respuestas guardadas antes de añadirla */
+  presionMaxAbs?: number | null;
+  presionMinAbs?: number | null;
   humMax: number | null;
   humMin: number | null;
   /** Lluvia del día más lluvioso, mínima más alta y máxima más baja del mes */

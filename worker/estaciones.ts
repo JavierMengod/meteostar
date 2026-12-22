@@ -24,6 +24,7 @@ export interface FilaEstacion {
   descripcion: string | null;
   equipo: string | null;
   meteoclimatic: string | null;
+  meteoclimatic_web: string | null;
   fuente: string;
   config: string | null;
   token: string | null;
@@ -54,6 +55,7 @@ export function publica(f: FilaEstacion): Estacion {
     descripcion: f.descripcion,
     equipo: f.equipo,
     meteoclimatic: f.meteoclimatic,
+    meteoclimaticWeb: f.meteoclimatic_web ?? null,
     fuente: f.fuente,
     propietario: f.tipo === "particular" ? f.propietario : null,
   };
@@ -130,6 +132,7 @@ export interface DatosEstacion {
   descripcion?: unknown;
   equipo?: unknown;
   meteoclimatic?: unknown;
+  meteoclimaticWeb?: unknown;
   fuente?: unknown;
   config?: unknown;
   publica?: unknown;
@@ -215,6 +218,7 @@ export async function validarEstacion(
       descripcion: texto(d.descripcion, 600) || null,
       equipo: texto(d.equipo, 120) || null,
       meteoclimatic: texto(d.meteoclimatic, 30).toUpperCase() || null,
+      meteoclimatic_web: enlaceMeteoclimatic(d.meteoclimaticWeb),
       fuente,
       config: Object.keys(config).length ? await cifrar(env, config) : null,
       publica: d.publica === false ? 0 : 1,
@@ -225,18 +229,30 @@ export async function validarEstacion(
   };
 }
 
+/** Enlace a la página de la estación en Meteoclimatic: solo direcciones https de meteoclimatic.com o .net. */
+function enlaceMeteoclimatic(v: unknown): string | null {
+  const t = texto(v, 200);
+  if (!t) return null;
+  try {
+    const u = new URL(t);
+    return u.protocol === "https:" && /(^|\.)meteoclimatic\.(com|net)$/.test(u.hostname) ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function crearEstacion(db: D1Database, usuarioId: number, v: Record<string, unknown>): Promise<number> {
   const slug = await slugLibre(db, slugDe(String(v.nombre)));
   const token = v.fuente === "directo" ? aleatorio(18) : null;
   const r = await db
     .prepare(
       `INSERT INTO estaciones (slug, usuario_id, tipo, red, nombre, municipio, provincia, lat, lon, altitud, descripcion, equipo,
-         meteoclimatic, fuente, config, token, publica, activa, creada)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, unixepoch()) RETURNING id`,
+         meteoclimatic, meteoclimatic_web, fuente, config, token, publica, activa, creada)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, unixepoch()) RETURNING id`,
     )
     .bind(
       slug, usuarioId, v.tipo, v.red, v.nombre, v.municipio, v.provincia, v.lat, v.lon, v.altitud, v.descripcion, v.equipo,
-      v.meteoclimatic, v.fuente, v.config, token, v.publica, v.activa,
+      v.meteoclimatic, v.meteoclimatic_web, v.fuente, v.config, token, v.publica, v.activa,
     )
     .first<{ id: number }>();
   return r!.id;
@@ -248,13 +264,13 @@ export async function actualizarEstacion(db: D1Database, anterior: FilaEstacion,
   await db
     .prepare(
       `UPDATE estaciones SET tipo = ?, red = ?, nombre = ?, municipio = ?, provincia = ?, lat = ?, lon = ?, altitud = ?,
-         descripcion = ?, equipo = ?, meteoclimatic = ?, fuente = ?, config = ?, token = ?, publica = ?, activa = ?,
+         descripcion = ?, equipo = ?, meteoclimatic = ?, meteoclimatic_web = ?, fuente = ?, config = ?, token = ?, publica = ?, activa = ?,
          ultimo_error = CASE WHEN fuente = ? THEN ultimo_error ELSE NULL END
        WHERE id = ?`,
     )
     .bind(
       v.tipo, v.red, v.nombre, v.municipio, v.provincia, v.lat, v.lon, v.altitud, v.descripcion, v.equipo, v.meteoclimatic,
-      v.fuente, v.config, token, v.publica, v.activa, v.fuente, anterior.id,
+      v.meteoclimatic_web, v.fuente, v.config, token, v.publica, v.activa, v.fuente, anterior.id,
     )
     .run();
 }
