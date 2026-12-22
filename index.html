@@ -21,6 +21,19 @@
           if (m) m.setAttribute("content", barra);
         });
       } catch (e) {}
+      // Si llega un service worker nuevo (p. ej. uno que arregla una caché estropeada), se recarga una vez para usarlo.
+      // Va aquí y no en la aplicación: si su JavaScript no carga, esto sí se ejecuta.
+      try {
+        if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+          var recargada = false;
+          navigator.serviceWorker.addEventListener("controllerchange", function () {
+            if (!recargada) {
+              recargada = true;
+              location.reload();
+            }
+          });
+        }
+      } catch (e) {}
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Aplicación instalable (PWA) -->
